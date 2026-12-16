@@ -38,6 +38,19 @@ test('app renders, every tab works, editing and export run without errors', asyn
   assert.ok(byText('.tabs button', 'Tasarım'))
   await click($('.lang'))
 
+  // Theme button cycles system -> light -> dark -> system and remembers the choice
+  const html = document.documentElement
+  assert.equal(html.getAttribute('data-theme'), null, 'starts on system')
+  await click($('.theme'))
+  assert.equal(html.getAttribute('data-theme'), 'light')
+  assert.equal(localStorage.getItem('deckpress.theme'), 'light')
+  assert.match($('.theme').getAttribute('aria-label'), /Theme: Light/)
+  await click($('.theme'))
+  assert.equal(html.getAttribute('data-theme'), 'dark')
+  await click($('.theme'))
+  assert.equal(html.getAttribute('data-theme'), null)
+  assert.equal(localStorage.getItem('deckpress.theme'), 'system')
+
   // Design tab
   await click(byText('.tabs button', 'Design'))
   assert.ok($('.stage canvas'), 'stage canvas')

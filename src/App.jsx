@@ -12,7 +12,18 @@ import { Toast } from './components/ui.jsx'
 
 const STORE_KEY = 'deckpress.project.v1'
 const LANG_KEY = 'deckpress.lang'
+const THEME_KEY = 'deckpress.theme'
+const THEMES = ['system', 'light', 'dark']
+const THEME_ICON = { system: '◐', light: '☀︎', dark: '☾' }
 const TAB_NAMES = ['data', 'design', 'cards', 'export']
+
+function initialTheme() {
+  try {
+    const s = localStorage.getItem(THEME_KEY)
+    if (THEMES.includes(s)) return s
+  } catch { /* ignore */ }
+  return 'system'
+}
 
 function loadStored() {
   try {
@@ -37,6 +48,7 @@ function tabFromHash() {
 
 export default function App() {
   const [lang, setLang] = useState(initialLang)
+  const [theme, setTheme] = useState(initialTheme)
   const t = useMemo(() => makeT(lang), [lang])
   const [project, setProjectRaw] = useState(() => loadStored() || sampleProject())
   const [tab, setTabRaw] = useState(() => tabFromHash() || 'data')
@@ -108,6 +120,14 @@ export default function App() {
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
   }, [])
+
+  // 'system' follows the device; light and dark override it. The choice is remembered.
+  useEffect(() => {
+    const root = document.documentElement
+    if (theme === 'system') root.removeAttribute('data-theme')
+    else root.setAttribute('data-theme', theme)
+    try { localStorage.setItem(THEME_KEY, theme) } catch { /* ignore */ }
+  }, [theme])
 
   useEffect(() => { try { localStorage.setItem(LANG_KEY, lang) } catch { /* ignore */ } document.documentElement.lang = lang }, [lang])
 
@@ -213,6 +233,9 @@ export default function App() {
                 <button className="ghost" onClick={() => { closeMenu(); saveProject() }}>{t('save')}</button>
               </div>
             </details>
+            <button className="ghost icon theme"
+              title={`${t('theme')}: ${t(`theme_${theme}`)}`} aria-label={`${t('theme')}: ${t(`theme_${theme}`)}`}
+              onClick={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length])}>{THEME_ICON[theme]}</button>
             <button className="ghost lang" onClick={() => setLang(lang === 'en' ? 'tr' : 'en')} aria-label="Language">{lang === 'en' ? 'TR' : 'EN'}</button>
           </div>
           <input ref={openRef} type="file" accept=".json,application/json" hidden
