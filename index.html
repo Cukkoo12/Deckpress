@@ -6,14 +6,26 @@
 <title>Deckpress</title>
 <meta name="claude:search" content="Deckpress is a browser tool for designing board game and card game prototypes. You load a spreadsheet where each row is a card, design one card template with text, image and shape layers bound to the columns, and export print-ready PDF sheets with bleed and crop marks, per-card PNG images, or Tabletop Simulator deck sheets. Similar to nanDECK or a mail-merge for playing cards.">
 <meta name="description" content="Turn a spreadsheet into print-ready playing cards, right in the browser.">
-<meta name="theme-color" content="#fafaf9">
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Deckpress: spreadsheet in, print-ready cards out">
+<meta property="og:description" content="Turn a spreadsheet into print-ready playing cards in your browser. Free, private, works offline.">
+<meta property="og:url" content="https://cukkoo12.github.io/Deckpress/">
+<meta property="og:image" content="https://cukkoo12.github.io/Deckpress/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deckpress: spreadsheet in, print-ready cards out">
+<meta name="twitter:description" content="Turn a spreadsheet into print-ready playing cards in your browser. Free, private, works offline.">
+<meta name="twitter:image" content="https://cukkoo12.github.io/Deckpress/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@400;700&family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap">
 </head>
 <body>
 <script>try{var t=localStorage.getItem('deckpress.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<div id="root"><p style="font:16px system-ui;padding:24px">Deckpress is loading…</p></div>
+<div id="root"><div style="min-height:100vh;display:grid;place-items:center;font:600 15px system-ui,sans-serif;color:#6c6c70">Deckpress</div></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

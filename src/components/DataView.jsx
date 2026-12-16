@@ -4,6 +4,7 @@ import { parseDelimited, parseFile, prepareImage } from '../data.js'
 import { expandRows } from '../model.js'
 import { EXAMPLES } from '../examples.js'
 import { Field, useMenu } from './ui.jsx'
+import { FanArt } from './art.jsx'
 
 const PREVIEW_ROWS = 50
 const WELCOME_KEY = 'deckpress.welcomed'
@@ -91,6 +92,7 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
         onDrop={onDrop}>
         {columns.length === 0 && (
           <div className="drop-text">
+            <FanArt />
             <h1>{t('data_title')}</h1>
             <p className="muted">{t('data_intro')}</p>
           </div>

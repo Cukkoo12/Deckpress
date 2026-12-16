@@ -4,7 +4,7 @@ import { cardLabel, cellText } from '../model.js'
 import CardCanvas from './CardCanvas.jsx'
 
 const PAGE = 60
-const THUMB = 150
+const THUMB = 168
 
 export default function CardsView({ project, images, fontsTick, setRowIndex, setTab }) {
   const t = useT()

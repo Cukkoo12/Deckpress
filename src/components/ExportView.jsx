@@ -91,11 +91,11 @@ export default function ExportView({ project, doSave, fileBase, saveProject, ope
 // Small drawing of the sheet so the layout is clear before exporting.
 function PageSketch({ L }) {
   if (!L.perPage) return null
-  const k = 150 / Math.max(L.W, L.H)
+  const k = 200 / Math.max(L.W, L.H)
   const cells = []
   for (let r = 0; r < L.rows; r++) {
     for (let c = 0; c < L.cols; c++) {
-      cells.push(<rect key={`${r}-${c}`} x={(L.x0 + c * (L.cw + L.g)) * k} y={(L.y0 + r * (L.ch + L.g)) * k} width={L.cw * k} height={L.ch * k} rx="1.5" />)
+      cells.push(<rect key={`${r}-${c}`} x={(L.x0 + c * (L.cw + L.g)) * k} y={(L.y0 + r * (L.ch + L.g)) * k} width={L.cw * k} height={L.ch * k} rx="2" />)
     }
   }
   return (

@@ -10,6 +10,7 @@ import DesignView from './components/DesignView.jsx'
 import CardsView from './components/CardsView.jsx'
 import ExportView from './components/ExportView.jsx'
 import { Modal, Toast, useMenu } from './components/ui.jsx'
+import { Mark, TabIcon } from './components/art.jsx'
 
 const LANG_KEY = 'deckpress.lang'
 const THEME_KEY = 'deckpress.theme'
@@ -66,7 +67,7 @@ export default function App() {
       .then((p) => { if (alive) setInitial(p || sampleProject()) })
     return () => { alive = false }
   }, [])
-  if (!initial) return <div className="app" aria-busy="true" />
+  if (!initial) return <div className="splash" aria-busy="true"><Mark /></div>
   return <Workspace initial={initial} />
 }
 
@@ -268,11 +269,12 @@ function Workspace({ initial }) {
       <div className="app">
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t('skip')}</a>
         <header className="top">
-          <div className="brand"><b>{APP_NAME}</b></div>
+          <div className="brand"><Mark /><b>{APP_NAME}</b></div>
           <nav className="tabs" role="tablist" onKeyDown={onTabKey}>
             {TAB_NAMES.map((name) => (
               <button key={name} id={`tab-${name}`} role="tab" aria-selected={tab === name} aria-controls="panel" tabIndex={tab === name ? 0 : -1}
                 className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
+                <TabIcon name={name} />
                 {t(`tab_${name}`)}
                 {name === 'cards' && rows.length > 0 && <span className="count">{cardCount}</span>}
               </button>

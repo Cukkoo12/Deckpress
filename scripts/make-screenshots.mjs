@@ -3,7 +3,7 @@
 //
 //   npm run screenshots
 //
-// Writes docs/screenshots/*.png, docs/itch/cover-630x500.png and docs/social-preview.png.
+// Writes docs/screenshots/*.png, docs/itch/cover-630x500.png, docs/social-preview.png and public/og-image.png.
 // Env: CHROME=path to chrome/edge.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -111,7 +111,9 @@ async function cover(w, h) {
     const wide = W / H > 1.5
     const c = document.createElement('canvas'); c.width = W; c.height = H
     const g = c.getContext('2d')
-    g.fillStyle = '#1b1b1d'; g.fillRect(0, 0, W, H)
+    const light = g.createRadialGradient(wide ? W * 0.76 : W / 2, wide ? H * 0.3 : H * 0.28, 0, wide ? W * 0.76 : W / 2, wide ? H * 0.3 : H * 0.28, Math.max(W, H) * 0.85)
+    light.addColorStop(0, '#34343a'); light.addColorStop(1, '#141416')
+    g.fillStyle = light; g.fillRect(0, 0, W, H)
     const pick = [['flash', 0, -13], ['quest', 1, 12], ['elements', 0, 0]]
     const cardH = wide ? H * 0.7 : H * 0.5
     const cx0 = wide ? W * 0.775 : W / 2
@@ -142,8 +144,20 @@ async function cover(w, h) {
       g.font = `700 ${title}px Inter`; g.fillText('Deckpress', x, H * 0.46)
       g.fillStyle = '#b4b4ba'; g.font = `400 ${H * 0.05}px Inter`
       g.fillText('Spreadsheet in, print-ready cards out.', x, H * 0.46 + H * 0.1)
-      g.fillStyle = '#8a8a8e'; g.font = `400 ${H * 0.036}px Inter`
-      g.fillText('Free. Runs in your browser. Works offline.', x, H * 0.46 + H * 0.18)
+      // format chips: what goes in and what comes out
+      g.font = `500 ${H * 0.034}px Inter`
+      let cx = x
+      const cy = H * 0.46 + H * 0.17
+      for (const label of ['CSV and Excel', 'PDF', 'PNG', 'Tabletop Simulator']) {
+        const tw = g.measureText(label).width
+        const pw = tw + H * 0.05, ph = H * 0.07
+        g.fillStyle = 'rgba(255,255,255,.07)'; g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1.5
+        g.beginPath(); g.roundRect(cx, cy, pw, ph, ph / 2); g.fill(); g.stroke()
+        g.fillStyle = '#d6d6da'; g.textBaseline = 'middle'; g.fillText(label, cx + H * 0.025, cy + ph / 2 + 1); g.textBaseline = 'alphabetic'
+        cx += pw + H * 0.02
+      }
+      g.fillStyle = '#8a8a8e'; g.font = `400 ${H * 0.034}px Inter`
+      g.fillText('Free. Private. Works offline.', x, cy + H * 0.15)
     } else {
       g.textAlign = 'center'
       g.font = `700 ${title}px Inter`; g.fillText('Deckpress', W / 2, H * 0.84)
@@ -158,6 +172,8 @@ await prepare('light')
 await view(1280, 800)
 writeFileSync(join(itch, 'cover-630x500.png'), Buffer.from(await cover(630, 500), 'base64')); console.log('wrote docs/itch/cover-630x500.png')
 writeFileSync(join(root, 'docs/social-preview.png'), Buffer.from(await cover(1280, 640), 'base64')); console.log('wrote docs/social-preview.png')
+// The image link previews show (Open Graph, 1200 x 630); the site serves it from public/.
+writeFileSync(join(root, 'public/og-image.png'), Buffer.from(await cover(1200, 630), 'base64')); console.log('wrote public/og-image.png')
 
 ws.close()
 cleanup()
