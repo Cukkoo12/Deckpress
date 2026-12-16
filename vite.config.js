@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { createHash } from 'node:crypto'
-import { readdirSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Makes the normal site installable and usable offline: adds the manifest and icon
@@ -84,8 +84,11 @@ self.addEventListener('fetch', (event) => {
 // `npm run build` makes a normal static site in dist/ that installs and works offline.
 // `npm run build:single` makes one self-contained index.html in dist-single/
 // that works offline and can be opened straight from disk.
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+
 export default defineConfig(({ mode }) => ({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: mode === 'single' ? [react(), viteSingleFile()] : [react(), offline()],
   publicDir: mode === 'single' ? false : 'public',
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist' },

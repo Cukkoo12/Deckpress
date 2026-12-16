@@ -1,6 +1,6 @@
 {
   "name": "deckpress",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Turn a spreadsheet into print-ready playing cards, right in the browser.",
   "type": "module",
@@ -13,7 +13,9 @@
     "test": "node --test tests/*.test.mjs",
     "perf": "node tests/perf/browser-perf.mjs",
     "check:offline": "node tests/perf/offline-check.mjs",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "screenshots": "node scripts/make-screenshots.mjs",
+    "pack:itch": "vite build --mode single && node scripts/pack-itch.mjs"
   },
   "dependencies": {
     "jszip": "^3.10.1",
@@ -30,5 +32,24 @@
     "jsdom": "^25.0.1",
     "vite": "^7.3.8",
     "vite-plugin-singlefile": "^2.3.4"
-  }
+  },
+  "homepage": "https://cukkoo12.github.io/Deckpress/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cukkoo12/Deckpress.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Cukkoo12/Deckpress/issues"
+  },
+  "keywords": [
+    "playing-cards",
+    "card-game",
+    "board-game",
+    "print-and-play",
+    "tabletop-simulator",
+    "prototyping",
+    "pdf",
+    "csv",
+    "pwa"
+  ]
 }

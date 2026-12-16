@@ -313,7 +313,7 @@ function Workspace({ initial }) {
           </div>
         </main>
 
-        <footer className="foot">{t('local_note')}</footer>
+        <footer className="foot">{t('local_note')} · {APP_NAME} {typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}</footer>
 
         {confirmNew && (
           <Modal label={t('new')} onClose={() => setConfirmNew(false)}>

@@ -44,8 +44,22 @@ Doğrulama: `npm run build` sonra `npm run check:offline` (başsız Chrome). 11 
 
 ## 5. Yayın hazırlığı
 
-- [ ] README'ye ekran görüntüleri ve kısa kullanım.
-- [ ] GitHub Pages ile canlı demo.
-- [ ] v1.0.0 sürümü.
-- [ ] itch.io sayfası için metin ve görseller.
+Hazırlandı (hiçbiri yayınlanmadı, etiketlenmedi ya da gönderilmedi):
+
+- [x] README'ye ekran görüntüleri ve kısa kullanım. Görseller `docs/screenshots/` içinde, `npm run screenshots` ile gerçek uygulamadan yeniden üretilir.
+- [x] GitHub Pages ile canlı demo için iş akışı: `.github/workflows/pages.yml`. Demo adresi `https://cukkoo12.github.io/Deckpress/` olacak.
+- [x] v1.0.0 sürümü: `package.json` ve kilit dosyası 1.0.0, altbilgide sürüm yazıyor, `CHANGELOG.md` hazır. Etiket (tag) atılmadı.
+- [x] itch.io sayfası için metin ve görseller: `docs/itch/page.md`, `docs/itch/cover-630x500.png`, ekran görüntüleri. Paketler `npm run pack:itch` ile `release/` altına çıkar (git'e girmez). GitHub için sosyal önizleme görseli: `docs/social-preview.png`.
 - Yayınlamayı proje sahibi yapar.
+
+Doğrulama: tek dosyalı derleme diskten ve `iframe` içinde açılıyor; `localStorage` ve `indexedDB` tamamen engellendiğinde bile uygulama çökmeden açılıyor, çalışıyor ve "kaydedilemedi" uyarısı gösteriyor.
+
+Doğrulanamadı: Pages iş akışı GitHub'da hiç çalışmadı. Testler yalnızca Windows'ta çalıştırıldı (bu makinede Linux yok), bu yüzden `test` işi yayını engellemiyor. itch.io'nun gömülü çerçevesinde dosya indirme (PDF/zip) denenmedi.
+
+### Yayın adımları (sen yapacaksın)
+
+1. Yerel commit'leri `origin/main`'e gönder.
+2. GitHub'da Settings > Pages > Source: **GitHub Actions**. İlk çalışmayı Actions sekmesinde izle, sonra demo adresini aç. `test` işi kırmızıysa bana söyle; yeşilse `deploy` işinin `needs` satırına `test` eklenebilir.
+3. Settings > General > Social preview: `docs/social-preview.png` yükle.
+4. Etiket ve sürüm: `git tag -a v1.0.0 -m "Deckpress 1.0.0"` ve `git push origin v1.0.0`. GitHub'da bu etiketten bir Release oluştur, metin olarak `CHANGELOG.md` içindeki 1.0.0 bölümünü kullan, `release/deckpress-1.0.0-offline.zip` dosyasını ekle.
+5. itch.io: yeni proje oluştur, `docs/itch/page.md` içindeki alanları, kapak ve ekran görüntülerini kullan, `release/` altındaki iki zip'i yükle.
