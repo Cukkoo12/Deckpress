@@ -1,0 +1,95 @@
+name,type,cost,power,text,qty
+Dusk Hound,Fire,7,0,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",2
+Silent Warden,Water,1,9,"Say ""stop"", and the next card, if any, is ignored.",1
+Wild Mountain,Earth,4,6,,2
+Bright Knight,Air,6,3,"When destroyed, return it to your hand at the end of the turn.",2
+Ash Golem,Shadow,3,1,"Draw a card. If you control another Water card, draw two instead.",3
+Wild Golem,Fire,1,1,"When destroyed, return it to your hand at the end of the turn.",2
+Wisp Knight,Water,7,2,Blocks first.,2
+Iron Warden,Earth,5,3,Draw a card.,2
+Stone Hound,Air,7,4,Gain 1 extra mana next turn.,2
+Gale Guard,Shadow,4,1,Cannot attack on the turn it is played.,2
+Storm Caller,Fire,5,7,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",1
+Stone Raven,Water,7,3,"Line one
+Line two
+Line three",
+Storm Serpent,Earth,4,4,,3
+Thorn Drake,Air,2,2,"When destroyed, return it to your hand at the end of the turn.",3
+Wild Sprite,Shadow,3,8,"When played, deal 1 damage to any card.",1
+Bright Guard,Fire,3,3,"Draw a card. If you control another Water card, draw two instead.",3
+Moss Guard,Water,5,6,Cannot attack on the turn it is played.,1
+Storm Walker,Earth,1,3,Gain 1 extra mana next turn.,2
+Ash Knight,Air,2,6,Cannot attack on the turn it is played.,3
+Iron Golem,Shadow,4,8,Gain 1 extra mana next turn.,3
+Tide Knight,Fire,7,9,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",2
+Gale Walker,Water,6,9,Çok güçlü: ğüşıöç İĞÜŞÖÇ karakterleri doğru görünmeli.,3
+Wild Fox,Earth,2,9,,3
+Silent Serpent,Air,2,0,"Draw a card. If you control another Water card, draw two instead.",0
+Ember Caller,Shadow,3,4,Can only be played if you control two other Earth cards.,1
+Wild Caller,Fire,3,5,"Draw a card. If you control another Water card, draw two instead.",2
+Tide Sprite,Water,2,7,Blocks first.,2
+Bright Weaver,Earth,1,5,Blocks first.,3
+Stone Oracle,Air,4,2,Draw a card.,2
+Moss Sprite,Shadow,6,5,Draw a card.,1
+Iron Knight,Fire,3,2,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",2
+Wild Knight,Water,3,5,Burns bright 🔥 then fades ✨.,1
+Tide Mountain,Earth,3,9,,3
+Ember Drake,Air,7,2,"When played, deal 1 damage to any card.",2
+Stone Drake,Shadow,1,5,"When played, deal 1 damage to any card.",1
+Gale Sprite,Fire,1,8,Can only be played if you control two other Earth cards.,2
+Ash Fox,Water,3,3,Gain 1 extra mana next turn.,3
+Iron Oracle,Earth,1,0,Cannot attack on the turn it is played.,abc
+Gale Drake,Air,5,7,Gain 1 extra mana next turn.,3
+Stone Serpent,Shadow,7,5,Blocks first.,1
+Moss Hound,Fire,4,0,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",3
+Storm Oracle,Water,6,2,Braces inside a cell are shown as typed: {{unknown}}.,3
+Wild Guard,Earth,7,4,,2
+Wisp Sprite,Air,2,2,Can only be played if you control two other Earth cards.,2
+Moss Warden,Shadow,3,1,"Draw a card. If you control another Water card, draw two instead.",3
+Wisp Oracle,Fire,6,4,"When played, deal 1 damage to any card.",3
+Storm Warden,Water,4,2,Blocks first.,1
+Hollow Golem,Earth,5,0,Cannot attack on the turn it is played.,3
+Gale Knight,Air,2,8,Draw a card.,2
+Moss Fox,Shadow,4,8,Draw a card.,2
+Frost Sprite,Fire,4,4,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",1
+Iron Caller,Water,4,9,Averyveryveryverylongwordwithoutanyspacesthatcannotpossiblyfitononelineofthecard,1
+Silent Walker,Earth,2,2,,2
+Hollow Oracle,Air,7,1,Can only be played if you control two other Earth cards.,3
+Hollow Sprite,Shadow,6,9,"When destroyed, return it to your hand at the end of the turn.",1
+Gale Mountain,Fire,1,3,"When played, deal 1 damage to any card.",2
+Dusk Drake,Water,6,4,Blocks first.,1
+Moss Raven,Earth,5,7,Cannot attack on the turn it is played.,1
+Coral Fox,Air,6,1,Blocks first.,3
+Silent Oracle,Shadow,3,9,Blocks first.,1
+Dusk Walker,Fire,1,6,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",2
+Wisp Mountain,Water,3,1,"Say ""stop"", and the next card, if any, is ignored.",3
+Storm Fox,Earth,7,4,,3
+Frost Caller,Air,2,4,Can only be played if you control two other Earth cards.,3
+Hollow Warden,Shadow,4,9,"When destroyed, return it to your hand at the end of the turn.",2
+Dusk Guard,Fire,2,6,"Draw a card. If you control another Water card, draw two instead.",3
+Ash Oracle,Water,1,7,Draw a card.,1
+Wisp Hound,Earth,3,2,Blocks first.,3
+Storm Raven,Air,1,1,Gain 1 extra mana next turn.,2
+Coral Weaver,Shadow,4,3,Gain 1 extra mana next turn.,1
+Thorn Golem,Fire,4,0,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",1
+Ember Golem,Water,7,7,"Line one
+Line two
+Line three",1
+Dusk Raven,Earth,2,1,,3
+Wisp Golem,Air,5,0,"When played, deal 1 damage to any card.",3
+Wild Warden,Shadow,3,6,Can only be played if you control two other Earth cards.,3
+Iron Sprite,Fire,5,7,Can only be played if you control two other Earth cards.,3
+Storm Golem,Water,7,9,Blocks first.,1
+Bright Mountain,Earth,3,1,Cannot attack on the turn it is played.,2
+Thorn Knight,Air,7,5,Cannot attack on the turn it is played.,3
+Storm Mountain,Shadow,5,3,Cannot attack on the turn it is played.,1
+Silent Caller,Fire,6,3,"At the start of your turn, choose one: deal 2 damage to a card, heal 3 damage from a card, or draw a card and then discard a card. If you control three or more cards of the same type, you may choose two instead. This effect cannot be copied, countered or redirected by any other card, and it ends when this card leaves play.",3
+Tide Serpent,Water,5,6,Çok güçlü: ğüşıöç İĞÜŞÖÇ karakterleri doğru görünmeli.,3
+Ash Walker,Earth,2,2,,1
+Dusk Knight,Air,5,0,"When played, deal 1 damage to any card.",2
+Coral Golem,Shadow,3,3,Can only be played if you control two other Earth cards.,3
+Coral Oracle,Fire,6,0,Can only be played if you control two other Earth cards.,2
+Bright Sprite,Water,4,5,Gain 1 extra mana next turn.,1
+Tide Hound,Earth,2,4,Blocks first.,2
+Silent Raven,Air,1,5,Blocks first.,1
+Wild Hound,Shadow,1,0,Gain 1 extra mana next turn.,3
