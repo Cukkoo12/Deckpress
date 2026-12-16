@@ -1,4 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+// A <details> menu that closes when you pick something, click elsewhere or press Escape.
+export function useMenu() {
+  const ref = useRef(null)
+  const close = () => { if (ref.current) ref.current.open = false }
+  useEffect(() => {
+    const onDown = (e) => { const m = ref.current; if (m?.open && !m.contains(e.target)) m.open = false }
+    const onKey = (e) => { const m = ref.current; if (e.key === 'Escape' && m?.open) { m.open = false; m.querySelector('summary')?.focus() } }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [])
+  return [ref, close]
+}
 
 export function Toast({ toast, onDone }) {
   useEffect(() => {
@@ -7,7 +21,36 @@ export function Toast({ toast, onDone }) {
     return () => clearTimeout(id)
   }, [toast, onDone])
   if (!toast) return null
-  return <div className={`toast ${toast.kind}`} role="status">{toast.msg}</div>
+  return <div className={`toast ${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>{toast.msg}</div>
+}
+
+// A dialog: takes focus, keeps Tab inside, closes on Escape or a click outside, and
+// gives focus back to whatever opened it.
+export function Modal({ label, onClose, children }) {
+  const ref = useRef(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    const opener = document.activeElement
+    const box = ref.current
+    const focusable = () => [...box.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.disabled)
+    focusable()[0]?.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return }
+      if (e.key !== 'Tab') return
+      const f = focusable()
+      if (!f.length) return
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); opener?.focus?.() }
+  }, [])
+  return (
+    <div className="modal" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="box" role="dialog" aria-modal="true" aria-label={label} ref={ref}>{children}</div>
+    </div>
+  )
 }
 
 export function Field({ label, children, wide }) {
@@ -44,12 +87,13 @@ function fmt(v) {
   return String(Math.round(v * 100) / 100)
 }
 
-export function Color({ value, onChange, onFocus }) {
+// A colour picker next to a hex box. Both need a name: a label only names its first control.
+export function Color({ value, onChange, onFocus, label }) {
   const safe = /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#000000'
   return (
     <span className="color">
-      <input type="color" value={safe} onFocus={onFocus} onChange={(e) => onChange(e.target.value)} />
-      <input type="text" value={value || ''} onFocus={onFocus} spellCheck="false"
+      <input type="color" value={safe} aria-label={label} onFocus={onFocus} onChange={(e) => onChange(e.target.value)} />
+      <input type="text" value={value || ''} aria-label={label ? `${label} #` : undefined} onFocus={onFocus} spellCheck="false"
         onChange={(e) => onChange(e.target.value)} />
     </span>
   )
@@ -68,7 +112,7 @@ export function Seg({ options, value, onChange }) {
 export function Progress({ done, total, label }) {
   const pct = total ? Math.round((done / total) * 100) : 0
   return (
-    <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className="progress" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div style={{ width: `${pct}%` }} />
       <span>{label}</span>
     </div>

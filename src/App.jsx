@@ -9,13 +9,30 @@ import DataView from './components/DataView.jsx'
 import DesignView from './components/DesignView.jsx'
 import CardsView from './components/CardsView.jsx'
 import ExportView from './components/ExportView.jsx'
-import { Toast } from './components/ui.jsx'
+import { Modal, Toast, useMenu } from './components/ui.jsx'
 
 const LANG_KEY = 'deckpress.lang'
 const THEME_KEY = 'deckpress.theme'
 const THEMES = ['system', 'light', 'dark']
 const THEME_ICON = { system: '◐', light: '☀︎', dark: '☾' }
 const TAB_NAMES = ['data', 'design', 'cards', 'export']
+
+const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl'
+// Each line: the keys, then what they do. Keep in step with the key handlers in App and DesignView.
+const shortcutList = (t) => [
+  [[MOD, 'S'], t('save_project')],
+  [[MOD, 'O'], t('open_project')],
+  [[MOD, 'Z'], t('undo')],
+  [[MOD, 'Y'], t('redo')],
+  [['['], t('prev')],
+  [[']'], t('next')],
+  [['←', '↑', '→', '↓'], t('sc_nudge')],
+  [['Shift', '←', '↑', '→', '↓'], t('sc_nudge_big')],
+  [[MOD, 'D'], t('duplicate')],
+  [['Delete'], t('delete')],
+  [['Esc'], t('sc_desel')],
+  [['?'], t('sc_help')],
+]
 
 function initialTheme() {
   try {
@@ -66,11 +83,11 @@ function Workspace({ initial }) {
   const [rowIndex, setRowIndex] = useState(0)
   const [toast, setToast] = useState(null)
   const [confirmNew, setConfirmNew] = useState(false)
+  const [help, setHelp] = useState(false)
   const projRef = useRef(project)
   projRef.current = project
   const openRef = useRef(null)
-  const menuRef = useRef(null)
-  const closeMenu = () => { if (menuRef.current) menuRef.current.open = false }
+  const [menuRef, closeMenu] = useMenu()
 
   const notify = useCallback((msg, kind = 'info') => setToast({ msg, kind, at: Date.now() }), [])
 
@@ -119,13 +136,6 @@ function Workspace({ initial }) {
     const onHash = () => { const h = tabFromHash(); if (h) setTabRaw(h) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [])
-
-  // Close the File menu when clicking elsewhere.
-  useEffect(() => {
-    const onDown = (e) => { const m = menuRef.current; if (m?.open && !m.contains(e.target)) m.open = false }
-    document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
   }, [])
 
   // 'system' follows the device; light and dark override it. The choice is remembered.
@@ -179,19 +189,45 @@ function Workspace({ initial }) {
     return () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', flush) }
   }, [flush])
 
+  // Keyboard shortcuts. The handler reads the latest state from a ref, so it is set up once.
+  const live = useRef({})
   useEffect(() => {
     const onKey = (e) => {
+      const k = live.current
+      const mod = e.ctrlKey || e.metaKey
+      const key = e.key.toLowerCase()
+      // Save and open work even while typing in a field.
+      if (mod && !e.shiftKey && key === 's') { e.preventDefault(); k.saveProject(); return }
+      if (mod && !e.shiftKey && key === 'o') { e.preventDefault(); openRef.current?.click(); return }
       const tag = (e.target.tagName || '').toLowerCase()
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return
-      const mod = e.ctrlKey || e.metaKey
-      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
-      else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo() }
+      if (document.querySelector('.modal')) return // a dialog handles its own keys
+      if (mod && key === 'z' && !e.shiftKey) { e.preventDefault(); k.undo() }
+      else if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); k.redo() }
+      else if (!mod && !e.altKey && e.key === '?') { e.preventDefault(); setHelp(true) }
+      else if (!mod && !e.altKey && (e.key === '[' || e.key === ']') && k.tab === 'design') {
+        e.preventDefault()
+        k.setRowIndex(Math.min(k.rows.length - 1, Math.max(0, k.rowIndex + (e.key === ']' ? 1 : -1))))
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo])
+  }, [])
 
   const rows = project.data.rows
+  live.current = { tab, rows, rowIndex, setRowIndex, saveProject: () => saveProject(), undo, redo }
+
+  useEffect(() => { document.title = `${project.name || 'Deck'} · ${APP_NAME}` }, [project.name])
+
+  // Arrow keys move between the steps, like any tab list.
+  const onTabKey = (e) => {
+    const i = TAB_NAMES.indexOf(tab)
+    const to = { ArrowRight: (i + 1) % TAB_NAMES.length, ArrowLeft: (i + TAB_NAMES.length - 1) % TAB_NAMES.length, Home: 0, End: TAB_NAMES.length - 1 }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    setTab(TAB_NAMES[to])
+    document.getElementById(`tab-${TAB_NAMES[to]}`)?.focus()
+  }
   useEffect(() => { if (rowIndex >= rows.length) setRowIndex(Math.max(0, rows.length - 1)) }, [rows.length, rowIndex])
 
   const doSave = async (filename, blobOrMaker) => {
@@ -230,11 +266,13 @@ function Workspace({ initial }) {
   return (
     <LangContext.Provider value={{ lang, t }}>
       <div className="app">
+        <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t('skip')}</a>
         <header className="top">
           <div className="brand"><b>{APP_NAME}</b></div>
-          <nav className="tabs" role="tablist">
+          <nav className="tabs" role="tablist" onKeyDown={onTabKey}>
             {TAB_NAMES.map((name) => (
-              <button key={name} role="tab" aria-selected={tab === name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
+              <button key={name} id={`tab-${name}`} role="tab" aria-selected={tab === name} aria-controls="panel" tabIndex={tab === name ? 0 : -1}
+                className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
                 {t(`tab_${name}`)}
                 {name === 'cards' && rows.length > 0 && <span className="count">{cardCount}</span>}
               </button>
@@ -252,38 +290,50 @@ function Workspace({ initial }) {
                 <button className="ghost" onClick={() => { closeMenu(); setConfirmNew(true) }}>{t('new')}</button>
                 <button className="ghost" onClick={() => { closeMenu(); openRef.current?.click() }}>{t('open')}</button>
                 <button className="ghost" onClick={() => { closeMenu(); saveProject() }}>{t('save')}</button>
+                <button className="ghost" onClick={() => { closeMenu(); setHelp(true) }}>{t('shortcuts')}</button>
               </div>
             </details>
             <button className="ghost icon theme"
               title={`${t('theme')}: ${t(`theme_${theme}`)}`} aria-label={`${t('theme')}: ${t(`theme_${theme}`)}`}
               onClick={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length])}>{THEME_ICON[theme]}</button>
-            <button className="ghost lang" onClick={() => setLang(lang === 'en' ? 'tr' : 'en')} aria-label="Language">{lang === 'en' ? 'TR' : 'EN'}</button>
+            <button className="ghost lang" onClick={() => setLang(lang === 'en' ? 'tr' : 'en')} lang={lang === 'en' ? 'tr' : 'en'} aria-label={t('lang_to')}>{lang === 'en' ? 'TR' : 'EN'}</button>
           </div>
           <input ref={openRef} type="file" accept=".json,application/json" hidden
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openProject(f) }} />
         </header>
 
-        {autosaveOff && <div className="banner">{t('autosave_off')}</div>}
+        {autosaveOff && <div className="banner" role="alert">{t('autosave_off')}</div>}
 
-        <main>
-          {tab === 'data' && <DataView {...ctx} />}
-          {tab === 'design' && <DesignView {...ctx} />}
-          {tab === 'cards' && <CardsView {...ctx} />}
-          {tab === 'export' && <ExportView {...ctx} saveProject={saveProject} openProject={() => openRef.current?.click()} />}
+        <main id="main" tabIndex={-1}>
+          <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+            {tab === 'data' && <DataView {...ctx} />}
+            {tab === 'design' && <DesignView {...ctx} />}
+            {tab === 'cards' && <CardsView {...ctx} />}
+            {tab === 'export' && <ExportView {...ctx} saveProject={saveProject} openProject={() => openRef.current?.click()} />}
+          </div>
         </main>
 
         <footer className="foot">{t('local_note')}</footer>
 
         {confirmNew && (
-          <div className="modal" role="dialog" aria-modal="true">
-            <div className="box">
-              <p>{t('confirm_new')}</p>
-              <div className="row end">
-                <button className="ghost" onClick={() => setConfirmNew(false)}>{t('cancel')}</button>
-                <button className="primary" onClick={() => { setProject(blankProject()); setRowIndex(0); setConfirmNew(false); setTab('data') }}>{t('yes')}</button>
-              </div>
+          <Modal label={t('new')} onClose={() => setConfirmNew(false)}>
+            <p>{t('confirm_new')}</p>
+            <div className="row end">
+              <button className="ghost" onClick={() => setConfirmNew(false)}>{t('cancel')}</button>
+              <button className="primary" onClick={() => { setProject(blankProject()); setRowIndex(0); setConfirmNew(false); setTab('data') }}>{t('yes')}</button>
             </div>
-          </div>
+          </Modal>
+        )}
+        {help && (
+          <Modal label={t('shortcuts')} onClose={() => setHelp(false)}>
+            <h2>{t('shortcuts')}</h2>
+            <dl className="keys">
+              {shortcutList(t).map(([keys, what]) => (
+                <div key={what}><dt>{keys.map((k) => <kbd key={k}>{k}</kbd>)}</dt><dd>{what}</dd></div>
+              ))}
+            </dl>
+            <div className="row end"><button onClick={() => setHelp(false)}>{t('close')}</button></div>
+          </Modal>
         )}
         <Toast toast={toast} onDone={() => setToast(null)} />
       </div>

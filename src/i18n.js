@@ -2,7 +2,6 @@
 import { createContext, useContext } from 'react'
 
 const en = {
-  tagline: 'Spreadsheet in, print-ready cards out.',
   tab_data: 'Data', tab_design: 'Design', tab_cards: 'Cards', tab_export: 'Export',
   new: 'New', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo',
   confirm_new: 'Start a new deck? Unsaved changes will be lost.', yes: 'Yes', cancel: 'Cancel',
@@ -11,16 +10,22 @@ const en = {
   data_title: 'Your cards come from a table',
   data_intro: 'Each row is one card and each column is a field you can place on the card, like name, cost or rules text.',
   drop_here: 'Drop a CSV or Excel (.xlsx) file here',
-  choose_file: 'Choose file', paste_cells: 'Paste cells', try_sample: 'Try the sample deck',
+  choose_file: 'Choose file', paste_cells: 'Paste cells',
   paste_hint: 'Copy cells from Excel or Google Sheets (with the header row) and paste them here.',
-  use_pasted: 'Use these rows', rows_count: '{n} rows', cards_count: '{n} cards',
+  use_pasted: 'Use these rows', rows_count: '{n} rows', rows_count_one: '1 row', cards_count: '{n} cards', cards_count_one: '1 card',
   qty_column: 'Copies column', qty_none: 'One of each', name_column: 'Card name column',
-  replace_data: 'Replace data', showing_first: 'Showing the first {n} rows.',
+  showing_first: 'Showing the first {n} rows.',
+  examples: 'Examples', examples_hint: 'Start from a finished deck. It replaces what is open.',
+  ex_elements: 'Elements', ex_elements_desc: 'Creature cards with art, a cost gem and a colour for each type.',
+  ex_flash: 'Flashcards', ex_flash_desc: 'Small word cards, one colour per topic, with a hint line.',
+  ex_quest: 'Quest cards', ex_quest_desc: 'Tarot-size event cards with a big title and an effect, coloured by kind.',
+  tip_title: 'New here?', tip_1: 'Load a table, or start from an example.', tip_2: 'Design one card. Every card follows it.', tip_3: 'Print a PDF or export images.',
+  tip_ok: 'Got it',
   images_title: 'Images', images_intro: 'Add art and icons. An image layer can show a fixed image, or pick one per card from a column: a card whose value is "Ember Fox" uses the image named Ember Fox.png.',
   add_images: 'Add images', no_images: 'No images yet.', remove: 'Remove',
   err_format: 'This file type is not supported. Save it as .xlsx or .csv and try again.',
   err_empty: 'That table looks empty.', err_read: 'Could not read that file.',
-  data_loaded: 'Loaded {n} rows.',
+  data_loaded: 'Loaded {n} rows.', data_loaded_one: 'Loaded 1 row.',
   // design
   front: 'Front', back: 'Back', card_of: 'Card {i} of {n}', prev: 'Previous card', next: 'Next card',
   add_text: 'Text', add_image: 'Image', add_rect: 'Box', add_ellipse: 'Circle',
@@ -38,19 +43,19 @@ const en = {
   fit: 'Fit', cover: 'Fill (crop)', contain: 'Fit inside', radius: 'Corner radius',
   fill: 'Fill', no_fill: 'No fill', stroke: 'Outline', stroke_w: 'Outline width',
   rules: 'Rules', rules_intro: 'Change a layer for some cards, for example a red gem on every Fire card.',
-  add_rule: 'Add rule', when: 'When', then_set: 'set', to: 'to',
+  add_rule: 'Add rule', when: 'When',
   op_eq: 'is', op_neq: 'is not', op_contains: 'contains', op_empty: 'is empty', op_notempty: 'is not empty',
   prop_fill: 'fill', prop_stroke: 'outline', prop_color: 'text colour', prop_text: 'text', prop_hidden: 'hidden', prop_src: 'image',
   needs_data: 'Load a table first so there are cards to design.',
   back_note: 'The back is the same for every card.',
   editor_hint: 'Drag a layer to move it, drag its corner to resize. Arrow keys nudge.',
   // cards
-  cards_title: 'All cards', click_to_edit: 'Tap a card to edit it.', show_more: 'Show more',
+  cards_title: 'All cards', click_to_edit: 'Select a card to edit it.', show_more: 'Show more',
   // export
   pdf_title: 'Print PDF', pdf_intro: 'Cards laid out on pages, ready to print and cut.',
   page: 'Page', gap: 'Gap', with_bleed: 'Include bleed', crop_marks: 'Crop marks', backs_pages: 'Add back pages (double-sided)',
   quality: 'Quality', dpi_150: 'Draft (150 dpi)', dpi_300: 'Print (300 dpi)',
-  layout_info: '{per} cards per page, {pages} pages', make_pdf: 'Make PDF', too_big: 'The card does not fit on this page.',
+  layout_info: '{per} cards per page, {pages} pages', layout_info_one: '{per} cards per page, 1 page', make_pdf: 'Make PDF', too_big: 'The card does not fit on this page.',
   png_title: 'PNG images', png_intro: 'One image per card, plus the back, in a zip file.', make_png: 'Make PNG zip',
   tts_title: 'Tabletop Simulator', tts_intro: 'Deck sheets of up to 69 cards with the back in the hidden slot, plus how to import them.', make_tts: 'Make TTS deck',
   project_title: 'Project file', project_intro: 'Everything in one .json file: table, design, rules and images. Open it later to keep working.',
@@ -61,11 +66,14 @@ const en = {
   no_cards: 'There are no cards yet.', err_project: 'That is not a deck project file.',
   autosave_off: 'Could not keep your work in this browser. Save the project file so you do not lose it.',
   local_note: 'Your files never leave this device.',
-  sample_note: 'Sample deck',
+  // keyboard and accessibility
+  shortcuts: 'Keyboard shortcuts', close: 'Close', skip: 'Skip to content', lang_to: 'Türkçe',
+  sc_nudge: 'Move the selected layer', sc_nudge_big: 'Move it by 5 mm', sc_desel: 'Deselect', sc_help: 'Show this list',
+  card_preview: 'Preview of {name}',
+  rule_column: 'Column', rule_op: 'Condition', rule_value: 'Value', rule_prop: 'Property', rule_new_value: 'New value',
 }
 
 const tr = {
-  tagline: 'Tablo girer, baskıya hazır kartlar çıkar.',
   tab_data: 'Veri', tab_design: 'Tasarım', tab_cards: 'Kartlar', tab_export: 'Dışa aktar',
   new: 'Yeni', open: 'Aç', save: 'Kaydet', undo: 'Geri al', redo: 'Yinele',
   confirm_new: 'Yeni deste başlatılsın mı? Kaydedilmemiş değişiklikler kaybolur.', yes: 'Evet', cancel: 'Vazgeç',
@@ -73,11 +81,17 @@ const tr = {
   data_title: 'Kartların bir tablodan gelir',
   data_intro: 'Her satır bir kart, her sütun karta yerleştirebileceğin bir alandır: ad, maliyet ya da kural metni gibi.',
   drop_here: 'CSV ya da Excel (.xlsx) dosyasını buraya bırak',
-  choose_file: 'Dosya seç', paste_cells: 'Hücre yapıştır', try_sample: 'Örnek desteyi dene',
+  choose_file: 'Dosya seç', paste_cells: 'Hücre yapıştır',
   paste_hint: 'Excel ya da Google E-Tablolar\'dan hücreleri başlık satırıyla birlikte kopyalayıp buraya yapıştır.',
   use_pasted: 'Bu satırları kullan', rows_count: '{n} satır', cards_count: '{n} kart',
   qty_column: 'Adet sütunu', qty_none: 'Her karttan bir tane', name_column: 'Kart adı sütunu',
-  replace_data: 'Veriyi değiştir', showing_first: 'İlk {n} satır gösteriliyor.',
+  showing_first: 'İlk {n} satır gösteriliyor.',
+  examples: 'Örnekler', examples_hint: 'Hazır bir desteyle başla. Açık olanın yerine geçer.',
+  ex_elements: 'Elementler', ex_elements_desc: 'Görselli yaratık kartları, maliyet taşı ve her tür için bir renk.',
+  ex_flash: 'Bilgi kartları', ex_flash_desc: 'Küçük kelime kartları, konu başına bir renk ve ipucu satırı.',
+  ex_quest: 'Görev kartları', ex_quest_desc: 'Tarot boyunda olay kartları, büyük başlık ve etki satırı, türe göre renkli.',
+  tip_title: 'İlk kez mi?', tip_1: 'Bir tablo yükle ya da bir örnekle başla.', tip_2: 'Tek bir kartı tasarla. Bütün kartlar ona uyar.', tip_3: 'PDF olarak yazdır ya da görselleri dışa aktar.',
+  tip_ok: 'Anladım',
   images_title: 'Görseller', images_intro: 'Çizim ve ikon ekle. Görsel katmanı sabit bir görsel gösterebilir ya da her kart için bir sütundan seçebilir: değeri "Ember Fox" olan kart Ember Fox.png adlı görseli kullanır.',
   add_images: 'Görsel ekle', no_images: 'Henüz görsel yok.', remove: 'Kaldır',
   err_format: 'Bu dosya türü desteklenmiyor. .xlsx ya da .csv olarak kaydedip yeniden dene.',
@@ -89,7 +103,7 @@ const tr = {
   up: 'Yukarı taşı', down: 'Aşağı taşı', duplicate: 'Çoğalt', delete: 'Sil', show: 'Göster', hide: 'Gizle',
   card_settings: 'Kart', card_size: 'Boyut', custom: 'Özel', width: 'Genişlik', height: 'Yükseklik',
   bleed: 'Taşma payı', background: 'Arka plan', mm: 'mm',
-  layer: 'Katman', name: 'Ad', x: 'X', y: 'Y', w: 'G', h: 'Y', opacity: 'Opaklık',
+  layer: 'Katman', name: 'Ad', x: 'X', y: 'Y', w: 'Gen.', h: 'Yük.', opacity: 'Opaklık',
   position: 'Konum ve boyut (mm)', more: 'Daha fazla', select_layer: 'Düzenlemek için bir katman seç.', file: 'Dosya',
   theme: 'Tema', theme_system: 'Sistem', theme_light: 'Açık', theme_dark: 'Koyu',
   text: 'Metin', insert_field: 'Alan ekle', font: 'Yazı tipi', size_pt: 'Boyut (pt)', bold: 'Kalın', italic: 'İtalik',
@@ -99,13 +113,13 @@ const tr = {
   fit: 'Yerleşim', cover: 'Doldur (kırp)', contain: 'İçine sığdır', radius: 'Köşe yuvarlaklığı',
   fill: 'Dolgu', no_fill: 'Dolgu yok', stroke: 'Kenar', stroke_w: 'Kenar kalınlığı',
   rules: 'Kurallar', rules_intro: 'Bazı kartlarda bir katmanı değiştir, örneğin her Ateş kartında kırmızı taş.',
-  add_rule: 'Kural ekle', when: 'Eğer', then_set: 'ise', to: 'değeri',
+  add_rule: 'Kural ekle', when: 'Eğer',
   op_eq: 'eşittir', op_neq: 'eşit değil', op_contains: 'içerir', op_empty: 'boş', op_notempty: 'boş değil',
   prop_fill: 'dolgu', prop_stroke: 'kenar', prop_color: 'yazı rengi', prop_text: 'metin', prop_hidden: 'gizli', prop_src: 'görsel',
   needs_data: 'Tasarlanacak kart olması için önce bir tablo yükle.',
   back_note: 'Arka yüz bütün kartlarda aynıdır.',
   editor_hint: 'Katmanı taşımak için sürükle, boyutlandırmak için köşesinden çek. Ok tuşları ince ayar yapar.',
-  cards_title: 'Bütün kartlar', click_to_edit: 'Düzenlemek için karta dokun.', show_more: 'Daha fazla göster',
+  cards_title: 'Bütün kartlar', click_to_edit: 'Düzenlemek için bir kart seç.', show_more: 'Daha fazla göster',
   pdf_title: 'Baskı PDF\'i', pdf_intro: 'Kartlar sayfalara dizilir, yazdırıp kesmeye hazır.',
   page: 'Sayfa', gap: 'Boşluk', with_bleed: 'Taşma payını ekle', crop_marks: 'Kesim işaretleri', backs_pages: 'Arka yüz sayfaları ekle (çift taraflı)',
   quality: 'Kalite', dpi_150: 'Taslak (150 dpi)', dpi_300: 'Baskı (300 dpi)',
@@ -120,7 +134,10 @@ const tr = {
   no_cards: 'Henüz kart yok.', err_project: 'Bu bir deste proje dosyası değil.',
   autosave_off: 'Çalışman bu tarayıcıda saklanamadı. Kaybetmemek için proje dosyasını kaydet.',
   local_note: 'Dosyaların bu cihazdan hiç çıkmaz.',
-  sample_note: 'Örnek deste',
+  shortcuts: 'Klavye kısayolları', close: 'Kapat', skip: 'İçeriğe geç', lang_to: 'English',
+  sc_nudge: 'Seçili katmanı taşı', sc_nudge_big: '5 mm taşı', sc_desel: 'Seçimi kaldır', sc_help: 'Bu listeyi göster',
+  card_preview: '{name} önizlemesi',
+  rule_column: 'Sütun', rule_op: 'Koşul', rule_value: 'Değer', rule_prop: 'Özellik', rule_new_value: 'Yeni değer',
 }
 
 export const DICTS = { en, tr }
@@ -128,7 +145,9 @@ export const DICTS = { en, tr }
 export function makeT(lang) {
   const d = DICTS[lang] || en
   return (key, vars) => {
-    let s = d[key] ?? en[key] ?? key
+    // "1 row" instead of "1 rows": a key with a _one twin is used when the count is 1.
+    const one = vars && (vars.n === 1 || vars.pages === 1) && d[`${key}_one`]
+    let s = one || d[key] || en[key] || key
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v))
     return s
   }

@@ -44,35 +44,35 @@ export default function RulesPanel({ project, setProject, checkpoint }) {
           <div key={r.id} className="rule">
             <div className="rule-line">
               <span>{t('when')}</span>
-              <select aria-label="column" value={r.column} onChange={(e) => update(r.id, { column: e.target.value })}>
+              <select aria-label={t('rule_column')} value={r.column} onChange={(e) => update(r.id, { column: e.target.value })}>
                 {!cols.includes(r.column) && <option value={r.column}>{r.column}</option>}
                 {cols.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select aria-label="operator" value={r.op} onChange={(e) => update(r.id, { op: e.target.value })}>
+              <select aria-label={t('rule_op')} value={r.op} onChange={(e) => update(r.id, { op: e.target.value })}>
                 {OPS.map((o) => <option key={o} value={o}>{t(`op_${o}`)}</option>)}
               </select>
-              {needsValue && <input aria-label="value" className="short" value={r.value} onFocus={checkpoint} onChange={(e) => update(r.id, { value: e.target.value }, false)} />}
+              {needsValue && <input aria-label={t('rule_value')} className="short" value={r.value} onFocus={checkpoint} onChange={(e) => update(r.id, { value: e.target.value }, false)} />}
             </div>
             <div className="rule-line">
               <span>→</span>
-              <select aria-label="layer" value={r.layerId} onChange={(e) => {
+              <select aria-label={t('layer')} value={r.layerId} onChange={(e) => {
                 const nl = layers.find((l) => l.id === e.target.value)
                 const np = PROPS_BY_TYPE[nl?.type] || ['hidden']
                 update(r.id, { layerId: e.target.value, prop: np.includes(r.prop) ? r.prop : np[0] })
               }}>
                 {layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
-              <select aria-label="property" value={r.prop} onChange={(e) => update(r.id, { prop: e.target.value, newValue: COLOR_PROPS.has(e.target.value) ? '#e4572e' : '' })}>
+              <select aria-label={t('rule_prop')} value={r.prop} onChange={(e) => update(r.id, { prop: e.target.value, newValue: COLOR_PROPS.has(e.target.value) ? '#e4572e' : '' })}>
                 {props.map((p) => <option key={p} value={p}>{t(`prop_${p}`)}</option>)}
               </select>
-              {COLOR_PROPS.has(r.prop) && <Color value={r.newValue} onFocus={checkpoint} onChange={(v) => update(r.id, { newValue: v }, false)} />}
+              {COLOR_PROPS.has(r.prop) && <Color label={t('color')} value={r.newValue} onFocus={checkpoint} onChange={(v) => update(r.id, { newValue: v }, false)} />}
               {(r.prop === 'text' || r.prop === 'src') && (
                 r.prop === 'src' && Object.keys(project.images).length
-                  ? <select aria-label="image" value={r.newValue} onChange={(e) => update(r.id, { newValue: e.target.value })}>
+                  ? <select aria-label={t('image_source')} value={r.newValue} onChange={(e) => update(r.id, { newValue: e.target.value })}>
                     <option value="">{t('choose')}</option>
                     {Object.keys(project.images).map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
-                  : <input aria-label="new value" className="short" value={r.newValue} onFocus={checkpoint} onChange={(e) => update(r.id, { newValue: e.target.value }, false)} />
+                  : <input aria-label={t('rule_new_value')} className="short" value={r.newValue} onFocus={checkpoint} onChange={(e) => update(r.id, { newValue: e.target.value }, false)} />
               )}
               <button className="ghost small danger" aria-label={t('delete')} onClick={() => setProject((p) => ({ ...p, rules: p.rules.filter((x) => x.id !== r.id) }))}>✕</button>
             </div>

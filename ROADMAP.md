@@ -37,10 +37,10 @@ Doğrulama: `npm run build` sonra `npm run check:offline` (başsız Chrome). 11 
 
 ## 4. Cilalama
 
-- [ ] 2-3 hazır örnek deste ve şablon.
-- [ ] İlk açılışta kısa yönlendirme.
-- [ ] İngilizce ve Türkçe metinleri kontrol et.
-- [ ] Erişilebilirlik ve klavye kısayolları.
+- [x] 2-3 hazır örnek deste ve şablon. Elementler (görselli yaratık kartları), Bilgi kartları (küçük kelime kartları) ve Görev kartları (tarot boyunda, türe göre renkli). Veri sayfasındaki Örnekler menüsünden seçilir, açık desteyle yer değiştirir (Geri al çalışır). `tests/examples.test.mjs` her örneğin alanlarını, kurallarını ve metin okunabilirliğini denetler.
+- [x] İlk açılışta kısa yönlendirme. Veri sayfasında üç adımlık, kapatılabilir bir ipucu; bir kez kapatılınca bir daha çıkmaz.
+- [x] İngilizce ve Türkçe metinleri kontrol et. Bulunanlar düzeltildi: Türkçede iki ayrı "Y" etiketi (konum ve yükseklik), "1 rows" gibi çoğul hataları, masaüstünde "dokun" ifadesi, kullanılmayan metinler, kural alanlarının yalnızca İngilizce erişilebilir adları. `tests/i18n.test.mjs` iki dilin aynı anahtarlara ve yer tutuculara sahip olmasını ve koddaki her metin anahtarının var olmasını denetler.
+- [x] Erişilebilirlik ve klavye kısayolları. Sekmelerde ok tuşları, "içeriğe geç" bağlantısı, odak yöneten ve Esc ile kapanan pencereler, renk alanlarında ve kural alanlarında adlar, klavyeyle açılan tablo satırları, kart önizlemesi için açıklama, uyarılar için `alert` rolü, belge başlığında deste adı. 16 görünümde (TR/EN, açık/koyu, 4 sekme) adsız denetim öğesi ve düşük kontrast kalmadı. Kısayollar: Ctrl+S kaydet, Ctrl+O aç, [ ve ] önceki/sonraki kart, `?` kısayol listesi (ayrıca Dosya menüsünde); mevcut Ctrl+Z/Y, ok tuşları, Ctrl+D, Delete, Esc korundu.
 
 ## 5. Yayın hazırlığı
 

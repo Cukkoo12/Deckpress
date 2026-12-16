@@ -143,6 +143,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px var(--gutter) 48px }
 .drop:not(.compact) .row { margin-top: 20px }
 .drop.compact { padding: 0 0 20px }
 .drop.over { border-color: var(--sel); background: var(--field) }
+.tip { background: var(--field); border-radius: 10px; padding: 14px 16px; margin-bottom: 20px; display: grid; gap: 8px; justify-items: start }
+.tip h2 { margin: 0 }
+.tip ol { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 2px }
+.examples-title { margin: 28px 0 10px; color: var(--muted); font-weight: 500 }
+.example-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.example-list button { width: 100%; justify-content: flex-start; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; min-height: 0; text-align: left }
+.example-list .muted, .menu-list.examples .muted { font-size: 13px; font-weight: 400 }
+.menu-list.examples { left: 0; right: auto; min-width: 300px; max-width: min(360px, 86vw) }
+.menu-list.examples > p { margin: 6px 10px 4px; font-size: 13px }
+.menu-list.examples button { flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; min-height: 0; height: auto; text-align: left }
 .paste { margin-top: 14px; display: grid; gap: 8px; justify-items: start }
 .table-wrap { max-height: 440px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; background: var(--panel) }
 table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 13px }
@@ -168,6 +178,7 @@ tbody tr:hover { background: var(--field) }
 .layers li { display: flex; align-items: center; gap: 0; border-radius: 6px; padding-right: 2px }
 .layers li:hover { background: var(--field) }
 .layers li.on { background: color-mix(in srgb, var(--sel) 12%, transparent) }
+.layers li.on i, .layers li.on button.small { color: var(--ink) }
 .layers .lname { flex: 1; justify-content: flex-start; border: 0; background: none; min-height: 32px; padding: 0 8px; text-align: left; overflow: hidden }
 .layers .lname:hover:not(:disabled) { background: none }
 .layers .lname span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -223,6 +234,15 @@ tbody tr:hover { background: var(--field) }
 .progress { display: grid; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--muted); background: linear-gradient(var(--line), var(--line)) top / 100% 4px no-repeat }
 .progress div { height: 4px; border-radius: 2px; background: var(--ink); transition: width .2s }
 
+.skip { position: absolute; left: 12px; top: -48px; z-index: 40; background: var(--accent); color: var(--on-accent); padding: 8px 14px; border-radius: var(--radius); text-decoration: none }
+.skip:focus { top: 10px }
+main:focus { outline: none }
+.keys { margin: 14px 0 18px; display: grid; gap: 8px }
+.keys > div { display: flex; justify-content: space-between; align-items: center; gap: 16px }
+.keys dt { display: flex; gap: 4px; flex: none }
+.keys dd { margin: 0; color: var(--muted); text-align: right }
+kbd { font: 12px/1 "JetBrains Mono", ui-monospace, monospace; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); border-bottom-width: 2px }
+.modal h2 { font-size: 16px }
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20;
   background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 10px; max-width: min(92vw, 520px);
@@ -265,6 +285,8 @@ tbody tr:hover { background: var(--field) }
   .hint { display: none }
   .panel .row .field { width: 100% }
   .panel .row .field select { flex: 1; width: auto }
+  /* the examples list becomes a panel above the bottom bar instead of hanging off its button */
+  .menu-list.examples { position: fixed; left: var(--gutter); right: var(--gutter); top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); min-width: 0; max-width: none }
   .page-head p { display: none }
   .grid { gap: 20px 12px }
   .fields { grid-template-columns: 1fr 1fr }

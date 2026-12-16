@@ -63,7 +63,7 @@ export default function Inspector({ layer: l, project, side, onChange, onDelete,
             </select>
           </Field>
           <Field label={t('size_pt')}><Num value={l.size} min={3} max={200} onFocus={checkpoint} onChange={(v) => live({ size: v })} /></Field>
-          <Field label={t('color')} wide><Color value={l.color} onFocus={checkpoint} onChange={(v) => live({ color: v })} /></Field>
+          <Field label={t('color')} wide><Color label={t('color')} value={l.color} onFocus={checkpoint} onChange={(v) => live({ color: v })} /></Field>
           <div className="field wide">
             <span>{t('align')}</span>
             <Seg value={l.align} onChange={(v) => set({ align: v })} options={[['left', t('left')], ['center', t('center')], ['right', t('right')]]} />
@@ -111,12 +111,12 @@ export default function Inspector({ layer: l, project, side, onChange, onDelete,
 
         {(l.type === 'rect' || l.type === 'ellipse') && <>
           <Field label={t('fill')} wide>
-            <Color value={l.fill === 'transparent' ? '' : l.fill} onFocus={checkpoint} onChange={(v) => live({ fill: v || 'transparent' })} />
+            <Color label={t('fill')} value={l.fill === 'transparent' ? '' : l.fill} onFocus={checkpoint} onChange={(v) => live({ fill: v || 'transparent' })} />
           </Field>
           <div className="field wide checks">
             <label><input type="checkbox" checked={l.fill === 'transparent'} onChange={(e) => set({ fill: e.target.checked ? 'transparent' : '#e8e2d4' })} /> {t('no_fill')}</label>
           </div>
-          <Field label={t('stroke')} wide><Color value={l.stroke} onFocus={checkpoint} onChange={(v) => live({ stroke: v })} /></Field>
+          <Field label={t('stroke')} wide><Color label={t('stroke')} value={l.stroke} onFocus={checkpoint} onChange={(v) => live({ stroke: v })} /></Field>
           <Field label={`${t('stroke_w')} (mm)`}><Num value={l.strokeW || 0} step={0.1} min={0} onFocus={checkpoint} onChange={(v) => live({ strokeW: v })} /></Field>
           {l.type === 'rect' && <Field label={`${t('radius')} (mm)`}><Num value={l.radius || 0} min={0} onFocus={checkpoint} onChange={(v) => live({ radius: v })} /></Field>}
         </>}

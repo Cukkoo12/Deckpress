@@ -33,6 +33,10 @@ test('app renders, every tab works, editing and export run without errors', asyn
   await act(() => sleep(50))
   assert.match($('.brand b').textContent, /Deckpress/)
   assert.ok($('table'), 'sample data table shows')
+  assert.ok($('.tip'), 'first visit shows the short guide')
+  await click($('.tip button'))
+  assert.equal($('.tip'), null)
+  assert.equal(localStorage.getItem('deckpress.welcomed'), '1', 'and it stays dismissed')
 
   // Turkish toggle
   await click($('.lang'))
@@ -132,6 +136,40 @@ test('app renders, every tab works, editing and export run without errors', asyn
   await act(() => sleep(50))
   assert.equal($('.deckname').value, 'From file')
   assert.match($('.panel h2').textContent, /3 rows/)
+
+  // Examples menu replaces the deck with a ready-made one and opens the design
+  $('.drop .menu').open = true
+  await click(byText('.menu-list.examples button', 'Quest cards'))
+  assert.equal($('.deckname').value, 'Quest cards sample')
+  assert.ok($('.stage canvas'), 'design tab opened')
+  assert.equal(document.title, 'Quest cards sample · Deckpress')
+
+  // Keyboard: ] for the next card, arrows on the tabs, ? for the shortcut list, Esc to close it, Ctrl+S to save
+  const key = (target, k, extra = {}) => act(async () => { target.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...extra })) })
+  assert.match($('.rownav').textContent, /Card 1 of 10/)
+  await key(document.body, ']')
+  assert.match($('.rownav').textContent, /Card 2 of 10/)
+  await key(document.body, '[')
+  assert.match($('.rownav').textContent, /Card 1 of 10/)
+  assert.equal($('#tab-design').getAttribute('aria-selected'), 'true')
+  assert.equal($('#tab-design').tabIndex, 0)
+  assert.equal($('#tab-cards').tabIndex, -1)
+  await key($('#tab-design'), 'ArrowRight')
+  assert.equal($('#tab-cards').getAttribute('aria-selected'), 'true', 'arrow key moves to the next tab')
+  assert.equal($('#panel').getAttribute('aria-labelledby'), 'tab-cards')
+  await key(document.body, '?')
+  assert.ok($('.modal [role=dialog]'), 'shortcut list opens')
+  assert.ok($$('.modal kbd').length >= 10)
+  assert.ok($('.modal').contains(document.activeElement), 'focus moves into the dialog')
+  await key(document.body, 'Escape')
+  assert.equal($('.modal'), null, 'Escape closes it')
+  const savedBefore = anchorClicks.length
+  await key(document.body, 's', { ctrlKey: true })
+  for (let i = 0; i < 100 && anchorClicks.length === savedBefore; i++) await act(() => sleep(50))
+  assert.equal(anchorClicks.at(-1), 'Quest cards sample.deck.json', 'Ctrl+S saves the project file')
+
+  // Close button of the language switch speaks the target language
+  assert.equal($('.lang').getAttribute('aria-label'), 'Türkçe')
 
   await act(async () => root.unmount())
   const real = errors.filter((e) => !String(e).includes('not wrapped in act'))

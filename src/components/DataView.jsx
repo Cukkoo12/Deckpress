@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react'
 import { useT } from '../i18n.js'
 import { parseDelimited, parseFile, prepareImage } from '../data.js'
-import { expandRows, sampleProject } from '../model.js'
-import { Field } from './ui.jsx'
+import { expandRows } from '../model.js'
+import { EXAMPLES } from '../examples.js'
+import { Field, useMenu } from './ui.jsx'
 
 const PREVIEW_ROWS = 50
+const WELCOME_KEY = 'deckpress.welcomed'
+const seenWelcome = () => { try { return !!localStorage.getItem(WELCOME_KEY) } catch { return true } }
 
 export default function DataView({ project, setProject, notify, setTab, setRowIndex, openFile }) {
   const t = useT()
@@ -12,7 +15,19 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
   const imgRef = useRef(null)
   const [paste, setPaste] = useState(null)
   const [drag, setDrag] = useState(false)
+  const [welcome, setWelcome] = useState(() => !seenWelcome())
+  const [menuRef, closeMenu] = useMenu()
   const { columns, rows } = project.data
+
+  const dismissWelcome = () => { setWelcome(false); try { localStorage.setItem(WELCOME_KEY, '1') } catch { /* ignore */ } }
+
+  // Replaces the open deck; Undo brings it back.
+  const loadExample = (ex) => {
+    closeMenu()
+    setProject(ex.build())
+    setRowIndex(0)
+    setTab('design')
+  }
 
   const applyTable = (table) => {
     setProject((p) => {
@@ -59,6 +74,17 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
 
   return (
     <section className="view data">
+      {welcome && (
+        <aside className="tip" aria-labelledby="tip-title">
+          <h2 id="tip-title">{t('tip_title')}</h2>
+          <ol>
+            <li>{t('tip_1')}</li>
+            <li>{t('tip_2')}</li>
+            <li>{t('tip_3')}</li>
+          </ol>
+          <button className="small" onClick={dismissWelcome}>{t('tip_ok')}</button>
+        </aside>
+      )}
       <div className={`drop${columns.length ? ' compact' : ''}${drag ? ' over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
         onDragLeave={() => setDrag(false)}
@@ -72,9 +98,33 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
         <div className="row wrap">
           <button className={columns.length ? '' : 'primary'} onClick={() => fileRef.current?.click()}>{t('choose_file')}</button>
           <button className="ghost" onClick={() => setPaste(paste === null ? '' : null)}>{t('paste_cells')}</button>
-          <button className="ghost" onClick={() => { setProject(sampleProject()); setRowIndex(0); setTab('design') }}>{t('try_sample')}</button>
+          {columns.length > 0 && (
+            <details className="menu" ref={menuRef}>
+              <summary>{t('examples')}</summary>
+              <div className="menu-list examples">
+                <p className="muted">{t('examples_hint')}</p>
+                {EXAMPLES.map((ex) => (
+                  <button key={ex.id} className="ghost" onClick={() => loadExample(ex)}>
+                    <b>{t(ex.name)}</b><span className="muted">{t(ex.desc)}</span>
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
         </div>
-        {columns.length === 0 && <p className="muted small-note">{t('drop_here')}</p>}
+        {columns.length === 0 && (
+          <>
+            <p className="muted small-note">{t('drop_here')}</p>
+            <h2 className="examples-title">{t('examples')}</h2>
+            <ul className="example-list">
+              {EXAMPLES.map((ex) => (
+                <li key={ex.id}>
+                  <button onClick={() => loadExample(ex)}><b>{t(ex.name)}</b><span className="muted">{t(ex.desc)}</span></button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <input ref={fileRef} type="file" hidden accept=".csv,.tsv,.txt,.xlsx,.json,text/csv,application/json"
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; onFile(f) }} />
         {paste !== null && (
@@ -108,10 +158,11 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
           </div>
           <div className="scroll table-wrap">
             <table>
-              <thead><tr><th>#</th>{columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+              <thead><tr><th scope="col">#</th>{columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
               <tbody>
                 {rows.slice(0, PREVIEW_ROWS).map((r, i) => (
-                  <tr key={i} onClick={() => { setRowIndex(i); setTab('design') }}>
+                  <tr key={i} tabIndex={0} onClick={() => { setRowIndex(i); setTab('design') }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRowIndex(i); setTab('design') } }}>
                     <td className="muted">{i + 1}</td>
                     {columns.map((c) => <td key={c}>{r[c]}</td>)}
                   </tr>

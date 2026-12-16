@@ -71,6 +71,7 @@ export default function DesignView(props) {
       if (!sel) return
       const tag = (e.target.tagName || '').toLowerCase()
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return
+      if (document.querySelector('.modal')) return
       const step = e.shiftKey ? 5 : SNAP
       const map = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
       if (map[e.key]) {
@@ -104,7 +105,7 @@ export default function DesignView(props) {
               <ul className="layers">
                 {[...layers].reverse().map((l) => (
                   <li key={l.id} className={l.id === selected ? 'on' : ''}>
-                    <button className="lname" onClick={() => setSelected(l.id)}>
+                    <button className="lname" aria-pressed={l.id === selected} onClick={() => setSelected(l.id)}>
                       <i>{TYPE_ICON[l.type]}</i><span>{l.name}</span>
                     </button>
                     <button className={`ghost small eye${l.hidden ? ' off' : ''}`} title={l.hidden ? t('show') : t('hide')} aria-label={l.hidden ? t('show') : t('hide')}
@@ -132,7 +133,7 @@ export default function DesignView(props) {
               <Field label={`${t('height')} (${t('mm')})`}><Num value={project.settings.h} min={10} max={300} onFocus={checkpoint} onChange={(v) => setSettings({ h: v }, { record: false })} /></Field>
               <Field label={`${t('bleed')} (${t('mm')})`}><Num value={project.settings.bleed} min={0} max={10} onFocus={checkpoint} onChange={(v) => setSettings({ bleed: v }, { record: false })} /></Field>
               <Field label={`${t('background')} · ${t(side)}`} wide>
-                <Color value={project[side].bg} onFocus={checkpoint} onChange={(v) => updateSide((s) => ({ ...s, bg: v }), { record: false })} />
+                <Color label={`${t('background')} · ${t(side)}`} value={project[side].bg} onFocus={checkpoint} onChange={(v) => updateSide((s) => ({ ...s, bg: v }), { record: false })} />
               </Field>
             </div>
           </details>
@@ -159,6 +160,7 @@ export default function DesignView(props) {
             <p className="notice">{t('needs_data')} <button className="link" onClick={() => setTab('data')}>{t('tab_data')} →</button></p>
           )}
           <Stage project={project} side={side} row={side === 'front' ? row : rows[0] || null} images={images} fontsTick={fontsTick}
+            label={t('card_preview', { name: side === 'front' ? cardLabel(project, row, rowIndex) : t('back') })}
             layers={layers} selected={selected} onSelect={setSelected} changeLayer={changeLayer} checkpoint={checkpoint} />
           <p className="muted hint">{t('editor_hint')}</p>
         </div>
@@ -177,7 +179,7 @@ export default function DesignView(props) {
   )
 }
 
-function Stage({ project, side, row, images, fontsTick, layers, selected, onSelect, changeLayer, checkpoint }) {
+function Stage({ project, side, row, images, fontsTick, label, layers, selected, onSelect, changeLayer, checkpoint }) {
   const wrapRef = useRef(null)
   const [box, setBox] = useState({ w: 360, h: 600 })
   useLayoutEffect(() => {
@@ -218,7 +220,7 @@ function Stage({ project, side, row, images, fontsTick, layers, selected, onSele
 
   return (
     <div className="stage-wrap" ref={wrapRef}>
-      <div className="stage" style={{ width: cssW, height: totalH * scale }} onPointerDown={() => onSelect(null)}>
+      <div className="stage" role="img" aria-label={label} style={{ width: cssW, height: totalH * scale }} onPointerDown={() => onSelect(null)}>
         <CardCanvas project={project} side={side} row={row} images={images} width={cssW} withBleed placeholders fontsTick={fontsTick} />
         <div className="trim" style={{ left: b * scale, top: b * scale, width: project.settings.w * scale, height: project.settings.h * scale }} />
         {layers.map((l) => (

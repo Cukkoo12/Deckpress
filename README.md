@@ -22,6 +22,8 @@ No server, no account, no upload: everything runs on your device.
 - **Tabletop Simulator export:** deck sheets of up to 69 cards with the back in the hidden slot, plus the numbers to type into TTS.
 - **Project file:** the table, design, rules and images saved in one `.json` file. Open it from the File menu, or drop it on the Data page. Your work is also kept in the browser between visits, even decks with a picture on every card.
 - **Works offline:** after the first visit the app opens without internet, and it can be installed from the browser menu.
+- **Examples:** three finished decks to start from (creature cards, flashcards, quest cards).
+- **Keyboard:** Ctrl+S saves the project, Ctrl+O opens one, `[` and `]` step through cards, arrow keys move a layer, and `?` lists them all.
 - Light, dark or system theme.
 - English and Turkish interface.
 
