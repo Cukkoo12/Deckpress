@@ -52,6 +52,8 @@ Hazırlandı (hiçbiri yayınlanmadı, etiketlenmedi ya da gönderilmedi):
 - [x] itch.io sayfası için metin ve görseller: `docs/itch/page.md`, `docs/itch/cover-630x500.png`, ekran görüntüleri. Paketler `npm run pack:itch` ile `release/` altına çıkar (git'e girmez). GitHub için sosyal önizleme görseli: `docs/social-preview.png`.
 - Yayınlamayı proje sahibi yapar.
 
+README'de İngilizce ve Türkçe bölümler ayrı ayrı yer alır (Türkçe bölümde Türkçe arayüzle çekilmiş ekran görüntüleri var). Yayınlar İngilizcedir: `CHANGELOG.md` (GitHub Release metni), `docs/itch/page.md`, GitHub depo açıklaması ve sosyal önizleme.
+
 Görsel kalite turu (yayın adımlarından önce): üst çubukta marka işareti ve çerçevesiz deste adı (genel `input` stilinin özgüllüğü başlıktaki kuralı eziyordu, `:where` ile düzeltildi), Veri sayfasının boş hâlinde kart çizimi, mobil alt çubukta simgeler, dışa aktarma sayfasında daha net sayfa çizimi, daha büyük kart küçük resimleri ve üzerine gelince kalkma, düğme ve menülerde kısa geçişler, yükleme ekranı, paylaşım önizlemesi için Open Graph etiketleri ve `public/og-image.png`, yeniden çizilmiş kapak ve sosyal önizleme görselleri (ışık geçişi, biçim etiketleri). Minimal çizgi korundu.
 
 Doğrulama: tek dosyalı derleme diskten ve `iframe` içinde açılıyor; `localStorage` ve `indexedDB` tamamen engellendiğinde bile uygulama çökmeden açılıyor, çalışıyor ve "kaydedilemedi" uyarısı gösteriyor.

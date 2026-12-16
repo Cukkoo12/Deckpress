@@ -1,6 +1,6 @@
 # itch.io page for Deckpress
 
-Everything to paste into the page, in the order the form asks for it.
+Everything to paste into the page, in the order the form asks for it. The page text, the release notes (`CHANGELOG.md`) and the GitHub release are in English; the app itself has an English and a Turkish interface.
 
 ## Details
 
@@ -82,7 +82,3 @@ Free and open source (MIT). Feedback and ideas are welcome in the comments.
 > **Deckpress 1.0**
 > Deckpress turns a spreadsheet into print-ready cards: design one card, and every row becomes a card. 1.0 adds three finished example decks, an installable offline version, a calm interface for desktop and phone, and keeps even big decks with a picture on every card in your browser. Try it above, or download the single-file version.
 
-## Turkish short version (if you want a Turkish page too)
-
-- **Tagline:** Tabloyu baskıya hazır oyun kartlarına çevir. Ücretsiz, tarayıcıda, internetsiz de çalışır.
-- **Description:** Deckpress, kendi kart ve masa oyunlarını tasarlayanlar için küçük bir araç. Tablonun her satırı bir karttır. Tek bir kart tasarlarsın, yazı ve görselleri sütunlara bağlarsın; Deckpress bütün kartları baskı ya da Tabletop Simulator için dizer. CSV veya Excel yükle (ya da üç hazır örnekten biriyle başla), PDF, PNG ya da TTS sayfası al. Her şey cihazında çalışır, hiçbir şey yüklenmez.

@@ -3,6 +3,7 @@
 //
 //   npm run screenshots
 //
+// The screenshots are in English, plus design-tr.png and cards-tr.png in Turkish.
 // Writes docs/screenshots/*.png, docs/itch/cover-630x500.png, docs/social-preview.png and public/og-image.png.
 // Env: CHROME=path to chrome/edge.
 import { spawn } from 'node:child_process'
@@ -70,8 +71,8 @@ await send('Page.enable')
 await view(1280, 800)
 await send('Page.navigate', { url: APP })
 await sleep(1500)
-const prepare = async (theme) => {
-  await ev(`localStorage.setItem('deckpress.lang','en'); localStorage.setItem('deckpress.theme','${theme}'); localStorage.setItem('deckpress.welcomed','1'); 'ok'`)
+const prepare = async (theme, lang = 'en') => {
+  await ev(`localStorage.setItem('deckpress.lang','${lang}'); localStorage.setItem('deckpress.theme','${theme}'); localStorage.setItem('deckpress.welcomed','1'); 'ok'`)
   await send('Page.navigate', { url: APP })
   await sleep(1800)
 }
@@ -100,6 +101,12 @@ await prepare('light')
 await view(390, 844, { mobile: true })
 await go('design'); await snap(join(shots, 'mobile-design.png'))
 await go('cards');  await snap(join(shots, 'mobile-cards.png'))
+
+// Desktop in Turkish, for the Turkish part of the README
+await prepare('light', 'tr')
+await view(1280, 800)
+await go('design', pickLayer); await snap(join(shots, 'design-tr.png'))
+await go('cards');  await snap(join(shots, 'cards-tr.png'))
 
 // Cover images, drawn with the app's own card renderer.
 async function cover(w, h) {

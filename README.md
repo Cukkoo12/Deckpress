@@ -1,16 +1,23 @@
 # Deckpress
 
 Turn a spreadsheet into print-ready playing cards, right in the browser.
+*Tabloyu baskıya hazır oyun kartlarına çevir, doğrudan tarayıcıda.*
 
-**[Open the live demo](https://cukkoo12.github.io/Deckpress/)** · free · no account · works offline
+**[Open the live demo · Canlı demoyu aç](https://cukkoo12.github.io/Deckpress/)** · free · no account · works offline
 
 ![Deckpress design view with a card, its layers and the layer settings](docs/screenshots/design.png)
+
+**[English](#english)** · **[Türkçe](#türkçe)**
+
+---
+
+## English
 
 Deckpress is a prototyping tool for people designing their own card and board games. Each row of your table is a card. You design one card template, bind its text and images to your columns, and Deckpress lays out every card for printing or for Tabletop Simulator.
 
 No server, no account, no upload: everything runs on your device.
 
-## Quick start
+### Quick start
 
 1. **Load a table.** Choose a CSV or Excel file, paste cells from a spreadsheet, or start from one of the three examples. The first row is the header; each row is a card.
 2. **Design one card.** Add text, image, box and circle layers. Write `{{name}}` or `{{cost}}` in a text layer and every card shows its own value.
@@ -46,7 +53,7 @@ Rules change a layer for some cards, for example a red gem on every Fire card or
   <img src="docs/screenshots/mobile-cards.png" width="24%" alt="The card grid on a phone">
 </p>
 
-## Features
+### Features
 
 - **Data in:** CSV, TSV, Excel (.xlsx), or cells pasted straight from Excel or Google Sheets.
 - **Copies:** pick a quantity column and each card is repeated that many times.
@@ -66,14 +73,14 @@ Rules change a layer for some cards, for example a red gem on every Fire card or
 - **Keyboard:** Ctrl+S saves the project, Ctrl+O opens one, `[` and `]` step through cards, arrow keys move a layer, and `?` lists them all.
 - Light, dark or system theme, English and Turkish interface, usable on a phone.
 
-## Printing tips
+### Printing tips
 
 - Print the PDF at 100% (no "fit to page"). With **Include bleed** on, cut along the crop marks.
 - For double-sided cards turn on **Add back pages** and print on both sides; backs are mirrored so they line up.
 - **Print (300 dpi)** is for paper, **Draft (150 dpi)** is smaller and quicker for checks.
 - In Tabletop Simulator use *Objects > Components > Custom > Deck* and type the width, height and number from `tabletop-simulator.txt` in the zip.
 
-## Run it yourself
+### Run it yourself
 
 ```bash
 npm install
@@ -89,7 +96,7 @@ npm run build:single   # one self-contained dist-single/index.html that also wor
 
 The `dist/` folder can be served from any static host, including a sub-folder, because all paths are relative.
 
-## Tests
+### Tests
 
 ```bash
 npm test
@@ -104,7 +111,7 @@ npm run perf -- 90 300 1000   # timings for decks of that many rows
 npm run build && npm run check:offline   # saving big decks, and opening with the network off
 ```
 
-## How it works
+### How it works
 
 | Part | File |
 | --- | --- |
@@ -119,6 +126,117 @@ npm run build && npm run check:offline   # saving big decks, and opening with th
 
 Built with React, Vite, pdf-lib, JSZip, Papa Parse and read-excel-file.
 
+---
+
+## Türkçe
+
+Deckpress, kendi kart ve masa oyunlarını tasarlayanlar için bir prototip aracıdır. Tablonun her satırı bir karttır. Tek bir kart şablonu tasarlar, yazı ve görselleri sütunlara bağlarsın; Deckpress bütün kartları baskı ya da Tabletop Simulator için dizer.
+
+Sunucu yok, hesap yok, yükleme yok: her şey cihazında çalışır. Arayüz, sağ üstteki **TR / EN** düğmesiyle Türkçe ve İngilizce arasında geçiş yapar.
+
+### Hızlı başlangıç
+
+1. **Bir tablo yükle.** CSV ya da Excel dosyası seç, bir e-tablodan hücreleri yapıştır ya da üç örnekten biriyle başla. İlk satır başlıktır; her satır bir karttır.
+2. **Tek bir kart tasarla.** Metin, görsel, kutu ve daire katmanları ekle. Bir metin katmanına `{{name}}` ya da `{{cost}}` yaz, her kart kendi değerini gösterir.
+3. **Kartlara bak.** Kartlar sekmesi bütün kartları tek ekranda gösterir. Düzenlemek için birine tıkla.
+4. **Dışa aktar.** Taşma payı ve kesim işaretli bir PDF yazdır, her kart için bir PNG kaydet ya da Tabletop Simulator için deste sayfaları üret.
+
+Bir tablo şu kadar basit olabilir:
+
+```csv
+name,type,cost,text,qty
+Ember Fox,Fire,1,"When played, deal 1 damage to any card.",3
+Reef Guard,Water,3,Blocks first.,2
+```
+
+| Sütun | Ne yapar |
+| --- | --- |
+| herhangi bir sütun | bir metin katmanında `{{sütun}}` olarak kullanılır |
+| bir adet sütunu (örneğin `qty`) | her kartı o kadar kez tekrarlar; Veri sayfasından seçilir |
+| görsel adları taşıyan bir sütun | `{{type}}` olarak ayarlanmış bir görsel katmanı, `type` değeri `Fire` olan kartta `Fire.png` görselini gösterir |
+
+Kurallar, bazı kartlarda bir katmanı değiştirir: örneğin her Fire kartında kırmızı bir taş ya da bir sütun boşken gizlenen bir simge.
+
+<p>
+  <img src="docs/screenshots/design-tr.png" width="49%" alt="Tasarım ekranı: kart, katmanlar ve katman ayarları">
+  <img src="docs/screenshots/cards-tr.png" width="49%" alt="Bütün kartlar bir ızgarada">
+</p>
+
+### Özellikler
+
+- **Veri girişi:** CSV, TSV, Excel (.xlsx) ya da doğrudan Excel veya Google E-Tablolar'dan yapıştırılan hücreler.
+- **Adet:** bir adet sütunu seç, her kart o kadar kez tekrarlansın.
+- **Şablon düzenleyici:** metin, görsel, kutu ve daire katmanları. Taşımak için sürükle, köşesinden çekerek boyutlandır, ok tuşlarıyla ince ayar yap. Dokunmatik ekranda da çalışır.
+- **Alan bağlama:** her metin katmanında `{{name}}`.
+- **Sığan metin:** uzun metin satırlara bölünür ve kutusuna sığacak kadar küçülür.
+- **Kart başına görsel:** bir görsel katmanı dosya adını bir sütundan alabilir.
+- **Kurallar:** bazı kartlarda bir katmanı değiştir.
+- **Kendi tasarımı olan kart arkası.**
+- **Baskı PDF'i:** A4, Letter ya da A3; poker, bridge, euro, mini, tarot, kare veya özel kart boyutları; taşma payı, kesim işaretleri ve çift taraflı baskı için aynalanmış arka sayfalar.
+- **PNG dışa aktarma:** her kart için bir görsel ve arka yüz, zip dosyasında.
+- **Tabletop Simulator dışa aktarma:** en fazla 69 kartlık deste sayfaları, gizli yuvada arka yüz ve TTS'e yazılacak sayılar.
+- **Proje dosyası:** tablo, tasarım, kurallar ve görseller tek bir `.json` dosyasında. Dosya menüsünden aç ya da Veri sayfasına bırak.
+- **Tarayıcında saklanır:** çalışman ziyaretler arasında korunur; her kartında görsel olan desteler de.
+- **Çevrimdışı çalışır:** ilk ziyaretten sonra internetsiz açılır, tarayıcı menüsünden kurulabilir.
+- **Örnekler:** başlamak için üç hazır deste (yaratık kartları, bilgi kartları, görev kartları).
+- **Klavye:** Ctrl+S projeyi kaydeder, Ctrl+O açar, `[` ve `]` kartlar arasında gezer, ok tuşları bir katmanı taşır, `?` hepsini listeler.
+- Açık, koyu ya da sistem teması, Türkçe ve İngilizce arayüz, telefonda kullanım.
+
+### Baskı ipuçları
+
+- PDF'i %100 ölçekte yazdır ("sayfaya sığdır" kapalı). **Taşma payını ekle** açıksa kesim işaretlerinden kes.
+- Çift taraflı kartlar için **Arka yüz sayfaları ekle**'yi aç ve iki yüze de yazdır; arka yüzler aynalandığı için tam üst üste gelir.
+- **Baskı (300 dpi)** kâğıt içindir, **Taslak (150 dpi)** kontrol için daha küçük ve hızlıdır.
+- Tabletop Simulator'da *Objects > Components > Custom > Deck* yolunu kullan; zip içindeki `tabletop-simulator.txt` dosyasındaki genişlik, yükseklik ve sayıyı gir.
+
+### Kendin çalıştır
+
+```bash
+npm install
+npm run dev
+```
+
+Vite'ın yazdığı adresi aç. Hazır bir deste görmek için Veri sayfasından bir örnek seç.
+
+```bash
+npm run build          # dist/ klasöründe statik site; kurulabilir ve çevrimdışı çalışır
+npm run build:single   # çevrimdışı da çalışan tek dosyalık dist-single/index.html
+```
+
+`dist/` klasörü, tüm yollar göreli olduğu için bir alt klasör dahil herhangi bir statik barındırmadan sunulabilir.
+
+### Testler
+
+```bash
+npm test
+```
+
+Testler başsız bir tuvalle gerçek kartlar çizer, PDF, PNG zip ve Tabletop Simulator destesi üretir, örnekleri ile İngilizce ve Türkçe metinleri denetler ve bütün arayüzü jsdom içinde tıklayarak dener.
+
+Chrome kuruluysa iki kontrol daha var. Birincisi için önce `npm run dev` çalıştır.
+
+```bash
+npm run perf -- 90 300 1000   # o kadar satırlık desteler için süre ölçümü
+npm run build && npm run check:offline   # büyük deste kaydı ve ağ kapalıyken açılış
+```
+
+### Nasıl çalışır
+
+| Parça | Dosya |
+| --- | --- |
+| Veri modeli, kart boyutları, kurallar, örnek deste | `src/model.js` |
+| Hazır örnek desteler | `src/examples.js` |
+| CSV ve Excel okuma | `src/data.js` |
+| Düzenleyicinin, ızgaranın ve her dışa aktarmanın kullandığı tuval çizici | `src/render.js` |
+| PDF, PNG ve Tabletop Simulator dışa aktarma | `src/export.js` |
+| Tarayıcıda saklama (IndexedDB) | `src/store.js` |
+| Arayüz ve metinler | `src/App.jsx`, `src/components/`, `src/i18n.js` |
+| Çevrimdışı çalışma betiği (derleme tarafından yazılır) | `vite.config.js` |
+
+React, Vite, pdf-lib, JSZip, Papa Parse ve read-excel-file ile yapıldı.
+
+---
+
 ## License
 
-MIT
+MIT · *Lisans: MIT*
