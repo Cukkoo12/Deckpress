@@ -1,0 +1,114 @@
+import { test, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { build } from 'esbuild'
+import { setupDom } from './setup-dom.mjs'
+
+const { window } = setupDom()
+const errors = []
+window.addEventListener('error', (e) => errors.push(e.error || e.message))
+const origError = console.error
+console.error = (...a) => { errors.push(a.join(' ')); origError(...a) }
+
+const out = new URL('./out/ui.bundle.mjs', import.meta.url).pathname
+await build({
+  entryPoints: [new URL('./ui-entry.jsx', import.meta.url).pathname],
+  bundle: true, format: 'esm', platform: 'browser', outfile: out, jsx: 'automatic', logLevel: 'error',
+  define: { 'process.env.NODE_ENV': '"development"' },
+})
+const { App, createRoot, act, createElement } = await import(out)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const $ = (sel) => document.querySelector(sel)
+const $$ = (sel) => [...document.querySelectorAll(sel)]
+const byText = (sel, text) => $$(sel).find((el) => el.textContent.trim().includes(text))
+const click = async (el) => { assert.ok(el, 'element exists'); await act(async () => { el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })) }); await act(() => sleep(20)) }
+
+after(() => { window.close(); setTimeout(() => process.exit(process.exitCode || 0), 50) })
+window.claude = undefined
+
+test('app renders, every tab works, editing and export run without errors', async () => {
+  const root = createRoot($('#root'))
+  await act(async () => { root.render(createElement(App)) })
+  await act(() => sleep(50))
+  assert.match($('.brand b').textContent, /Deckpress/)
+  assert.ok($('table'), 'sample data table shows')
+
+  // Turkish toggle
+  await click($('.lang'))
+  assert.ok(byText('.tabs button', 'Tasarım'))
+  await click($('.lang'))
+
+  // Design tab
+  await click(byText('.tabs button', 'Design'))
+  assert.ok($('.stage canvas'), 'stage canvas')
+  const boxes = $$('.lbox')
+  assert.equal(boxes.length, 10)
+  await click(byText('.layers .lname', 'Rules'))
+  assert.ok($('.inspector textarea'))
+  assert.equal($('.inspector textarea').value, '{{text}}')
+  // insert a field chip
+  await click(byText('.chip', 'cost'))
+  assert.equal($('.inspector textarea').value, '{{text}}{{cost}}')
+  // undo it
+  await click($('button[aria-label="Undo"]'))
+  assert.equal($('.inspector textarea').value, '{{text}}')
+  // add a layer of each kind
+  for (const name of ['Text', 'Image', 'Box', 'Circle']) await click(byText('.addbar button', name))
+  assert.equal($$('.lbox').length, 14)
+  // drag the selected layer with pointer events
+  const sel = $('.lbox.sel')
+  const before = sel.style.left
+  await act(async () => {
+    sel.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 }))
+    window.dispatchEvent(new window.MouseEvent('pointermove', { clientX: 60, clientY: 40 }))
+    window.dispatchEvent(new window.MouseEvent('pointerup', {}))
+  })
+  await act(() => sleep(20))
+  assert.notEqual($('.lbox.sel').style.left, before, 'layer moved')
+  // rules panel and next card
+  await click(byText('.rules button', 'Add rule'))
+  assert.equal($$('.rule').length, 7)
+  await click($('button[aria-label="Next card"]'))
+  assert.match($('.rownav').textContent, /Card 2 of 9/)
+  // back side
+  await click(byText('.stage-bar button', 'Back'))
+  assert.equal($$('.lbox').length, 3)
+
+  // Cards tab
+  await click(byText('.tabs button', 'Cards'))
+  assert.equal($$('.thumb').length, 10)
+
+  // Export tab: PDF through the fallback download link
+  await click(byText('.tabs button', 'Export'))
+  assert.match($('.big').textContent, /8 cards per page, 2 pages/)
+  const anchorClicks = []
+  window.HTMLAnchorElement.prototype.click = function () { anchorClicks.push(this.download) }
+  await click(byText('button', 'Make PDF'))
+  for (let i = 0; i < 100 && anchorClicks.length < 1; i++) await act(() => sleep(50))
+  await click(byText('button', 'Make TTS deck'))
+  for (let i = 0; i < 100 && anchorClicks.length < 2; i++) await act(() => sleep(50))
+  await click(byText('button', 'Save project'))
+  assert.deepEqual(anchorClicks, ['Elements sample.pdf', 'Elements sample-tts.zip', 'Elements sample.deck.json'])
+
+  // Data tab: paste new data
+  await click(byText('.tabs button', 'Data'))
+  await click(byText('button', 'Paste cells'))
+  const ta = $('.paste textarea')
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set
+    setter.call(ta, 'name\tqty\nA\t2\nB\t1')
+    ta.dispatchEvent(new window.Event('input', { bubbles: true }))
+  })
+  await click(byText('button', 'Use these rows'))
+  assert.match($('.panel h2').textContent, /2 rows · 3 cards/)
+
+  // New project
+  await click(byText('.top button', 'New'))
+  await click(byText('.modal button', 'Yes'))
+  assert.equal($('table'), null)
+  await click(byText('.tabs button', 'Design'))
+  assert.ok($('.notice'))
+
+  await act(async () => root.unmount())
+  const real = errors.filter((e) => !String(e).includes('not wrapped in act'))
+  assert.deepEqual(real, [])
+})

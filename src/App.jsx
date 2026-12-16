@@ -1,0 +1,245 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { APP_NAME, blankProject, expandRows, normalizeProject, sampleProject } from './model.js'
+import { LangContext, makeT } from './i18n.js'
+import { loadImages } from './render.js'
+import { saveFile } from './save.js'
+import { projectBlob } from './export.js'
+import DataView from './components/DataView.jsx'
+import DesignView from './components/DesignView.jsx'
+import CardsView from './components/CardsView.jsx'
+import ExportView from './components/ExportView.jsx'
+import { Toast } from './components/ui.jsx'
+
+const STORE_KEY = 'deckpress.project.v1'
+const LANG_KEY = 'deckpress.lang'
+const TAB_NAMES = ['data', 'design', 'cards', 'export']
+
+function loadStored() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY)
+    if (raw) return normalizeProject(JSON.parse(raw))
+  } catch { /* storage missing or broken */ }
+  return null
+}
+
+function initialLang() {
+  try {
+    const s = localStorage.getItem(LANG_KEY)
+    if (s === 'en' || s === 'tr') return s
+  } catch { /* ignore */ }
+  return (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'
+}
+
+function tabFromHash() {
+  const h = location.hash.replace('#', '')
+  return TAB_NAMES.includes(h) ? h : null
+}
+
+export default function App() {
+  const [lang, setLang] = useState(initialLang)
+  const t = useMemo(() => makeT(lang), [lang])
+  const [project, setProjectRaw] = useState(() => loadStored() || sampleProject())
+  const [tab, setTabRaw] = useState(() => tabFromHash() || 'data')
+  const [past, setPast] = useState([])
+  const [future, setFuture] = useState([])
+  const [images, setImages] = useState(new Map())
+  const [fontsTick, setFontsTick] = useState(0)
+  const [rowIndex, setRowIndex] = useState(0)
+  const [toast, setToast] = useState(null)
+  const [confirmNew, setConfirmNew] = useState(false)
+  const projRef = useRef(project)
+  projRef.current = project
+  const openRef = useRef(null)
+
+  const notify = useCallback((msg, kind = 'info') => setToast({ msg, kind, at: Date.now() }), [])
+
+  // record: push the previous state onto the undo stack.
+  const setProject = useCallback((updater, { record = true } = {}) => {
+    const prev = projRef.current
+    const next = typeof updater === 'function' ? updater(prev) : updater
+    if (next === prev) return
+    if (record) {
+      setPast((p) => [...p.slice(-99), prev])
+      setFuture([])
+    }
+    projRef.current = next
+    setProjectRaw(next)
+  }, [])
+
+  const checkpoint = useCallback(() => {
+    setPast((p) => [...p.slice(-99), projRef.current])
+    setFuture([])
+  }, [])
+
+  const undo = useCallback(() => {
+    if (!past.length) return
+    const prev = past[past.length - 1]
+    setPast(past.slice(0, -1))
+    setFuture([projRef.current, ...future].slice(0, 100))
+    projRef.current = prev
+    setProjectRaw(prev)
+  }, [past, future])
+
+  const redo = useCallback(() => {
+    if (!future.length) return
+    const next = future[0]
+    setFuture(future.slice(1))
+    setPast([...past, projRef.current])
+    projRef.current = next
+    setProjectRaw(next)
+  }, [past, future])
+
+  const setTab = (name) => {
+    setTabRaw(name)
+    try { history.replaceState(null, '', `#${name}`) } catch { /* ignore */ }
+  }
+
+  useEffect(() => {
+    const onHash = () => { const h = tabFromHash(); if (h) setTabRaw(h) }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => { try { localStorage.setItem(LANG_KEY, lang) } catch { /* ignore */ } document.documentElement.lang = lang }, [lang])
+
+  // Decode images whenever the set changes.
+  useEffect(() => {
+    let alive = true
+    loadImages(project.images).then((m) => alive && setImages(m))
+    return () => { alive = false }
+  }, [project.images])
+
+  // Redraw once web fonts arrive so canvas text uses them.
+  useEffect(() => {
+    if (!document.fonts) return
+    const specs = ['Inter', 'Merriweather', 'Cinzel', 'Bangers', 'JetBrains Mono']
+      .flatMap((f) => [`400 16px "${f}"`, `700 16px "${f}"`, `italic 400 16px "${f}"`])
+    Promise.allSettled(specs.map((s) => document.fonts.load(s))).then(() => setFontsTick((n) => n + 1))
+  }, [])
+
+  // Autosave to this browser.
+  const [autosaveOff, setAutosaveOff] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(project))
+        setAutosaveOff(false)
+      } catch { setAutosaveOff(true) }
+    }, 700)
+    return () => clearTimeout(id)
+  }, [project])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = (e.target.tagName || '').toLowerCase()
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return
+      const mod = e.ctrlKey || e.metaKey
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+      else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+
+  const rows = project.data.rows
+  useEffect(() => { if (rowIndex >= rows.length) setRowIndex(Math.max(0, rows.length - 1)) }, [rows.length, rowIndex])
+
+  const doSave = async (filename, blobOrMaker) => {
+    try {
+      const blob = typeof blobOrMaker === 'function' ? await blobOrMaker() : blobOrMaker
+      const res = await saveFile(filename, blob)
+      notify(res === 'declined' ? t('declined') : t('saved_ok', { name: filename }), res === 'declined' ? 'info' : 'ok')
+      return res
+    } catch (e) {
+      const m = e?.message
+      if (m === 'busy') notify(t('err_busy'), 'error')
+      else if (m === 'host') notify(t('err_host'), 'error')
+      else if (m === 'wait') notify(t('err_wait'), 'error')
+      else if (m === 'no_cards') notify(t('no_cards'), 'error')
+      else if (m === 'too_big') notify(t('too_big'), 'error')
+      else notify(t('err_generic', { msg: m || '?' }), 'error')
+      return 'error'
+    }
+  }
+
+  const fileBase = (project.name || 'deck').replace(/[\\/:*?"<>|]+/g, '').trim() || 'deck'
+  const saveProject = () => doSave(`${fileBase}.deck.json`, projectBlob(project))
+
+  const openProject = async (file) => {
+    try {
+      const p = normalizeProject(JSON.parse(await file.text()))
+      setProject(p)
+      setRowIndex(0)
+      notify(t('data_loaded', { n: p.data.rows.length }), 'ok')
+    } catch { notify(t('err_project'), 'error') }
+  }
+
+  const ctx = { project, setProject, checkpoint, images, fontsTick, rowIndex, setRowIndex, notify, doSave, setTab, fileBase }
+  const cardCount = expandRows(project).length
+
+  return (
+    <LangContext.Provider value={{ lang, t }}>
+      <div className="app">
+        <header className="top">
+          <div className="brand">
+            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+              <rect x="9" y="3" width="17" height="24" rx="3" fill="#e9c46a" transform="rotate(12 17 15)" />
+              <rect x="5" y="5" width="17" height="24" rx="3" fill="#fffdf7" stroke="#14201c" strokeWidth="1.5" />
+              <circle cx="13.5" cy="17" r="4" fill="#e4572e" />
+            </svg>
+            <div>
+              <b>{APP_NAME}</b>
+              <small>{t('tagline')}</small>
+            </div>
+          </div>
+          <input className="deckname" aria-label={t('project_name')} value={project.name}
+            onFocus={checkpoint}
+            onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }), { record: false })} />
+          <div className="actions">
+            <button className="ghost" onClick={() => setConfirmNew(true)}>{t('new')}</button>
+            <button className="ghost" onClick={() => openRef.current?.click()}>{t('open')}</button>
+            <button className="ghost" onClick={saveProject}>{t('save')}</button>
+            <button className="ghost icon" onClick={undo} disabled={!past.length} title={t('undo')} aria-label={t('undo')}>↶</button>
+            <button className="ghost icon" onClick={redo} disabled={!future.length} title={t('redo')} aria-label={t('redo')}>↷</button>
+            <button className="ghost lang" onClick={() => setLang(lang === 'en' ? 'tr' : 'en')} aria-label="Language">{lang === 'en' ? 'TR' : 'EN'}</button>
+          </div>
+          <input ref={openRef} type="file" accept=".json,application/json" hidden
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openProject(f) }} />
+        </header>
+
+        <nav className="tabs" role="tablist">
+          {TAB_NAMES.map((name) => (
+            <button key={name} role="tab" aria-selected={tab === name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
+              {t(`tab_${name}`)}
+              {name === 'cards' && rows.length > 0 && <span className="count">{cardCount}</span>}
+            </button>
+          ))}
+        </nav>
+
+        {autosaveOff && <div className="banner">{t('autosave_off')}</div>}
+
+        <main>
+          {tab === 'data' && <DataView {...ctx} />}
+          {tab === 'design' && <DesignView {...ctx} />}
+          {tab === 'cards' && <CardsView {...ctx} />}
+          {tab === 'export' && <ExportView {...ctx} saveProject={saveProject} openProject={() => openRef.current?.click()} />}
+        </main>
+
+        <footer className="foot">{t('local_note')}</footer>
+
+        {confirmNew && (
+          <div className="modal" role="dialog" aria-modal="true">
+            <div className="box">
+              <p>{t('confirm_new')}</p>
+              <div className="row end">
+                <button className="ghost" onClick={() => setConfirmNew(false)}>{t('cancel')}</button>
+                <button className="primary" onClick={() => { setProject(blankProject()); setRowIndex(0); setConfirmNew(false); setTab('data') }}>{t('yes')}</button>
+              </div>
+            </div>
+          </div>
+        )}
+        <Toast toast={toast} onDone={() => setToast(null)} />
+      </div>
+    </LangContext.Provider>
+  )
+}
