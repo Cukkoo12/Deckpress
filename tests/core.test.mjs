@@ -1,4 +1,4 @@
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { setupDom } from './setup-dom.mjs'
@@ -10,6 +10,9 @@ const { renderCard, layoutText, loadImages } = await import('../src/render.js')
 const { exportPdf, exportPngZip, exportTts, pdfLayout } = await import('../src/export.js')
 const { PDFDocument } = await import('pdf-lib')
 const JSZip = (await import('jszip')).default
+
+// native canvas can crash V8 during process teardown; exit explicitly once tests finish
+after(() => { setTimeout(() => process.exit(process.exitCode || 0), 50) })
 
 const OUT = new URL('./out/', import.meta.url)
 mkdirSync(OUT, { recursive: true })

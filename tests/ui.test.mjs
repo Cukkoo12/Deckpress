@@ -1,5 +1,6 @@
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { setupDom } from './setup-dom.mjs'
 
@@ -9,13 +10,13 @@ window.addEventListener('error', (e) => errors.push(e.error || e.message))
 const origError = console.error
 console.error = (...a) => { errors.push(a.join(' ')); origError(...a) }
 
-const out = new URL('./out/ui.bundle.mjs', import.meta.url).pathname
+const out = fileURLToPath(new URL('./out/ui.bundle.mjs', import.meta.url))
 await build({
-  entryPoints: [new URL('./ui-entry.jsx', import.meta.url).pathname],
+  entryPoints: [fileURLToPath(new URL('./ui-entry.jsx', import.meta.url))],
   bundle: true, format: 'esm', platform: 'browser', outfile: out, jsx: 'automatic', logLevel: 'error',
   define: { 'process.env.NODE_ENV': '"development"' },
 })
-const { App, createRoot, act, createElement } = await import(out)
+const { App, createRoot, act, createElement } = await import(pathToFileURL(out).href)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const $ = (sel) => document.querySelector(sel)
 const $$ = (sel) => [...document.querySelectorAll(sel)]
