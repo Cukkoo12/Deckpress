@@ -6,7 +6,7 @@ import { Field } from './ui.jsx'
 
 const PREVIEW_ROWS = 50
 
-export default function DataView({ project, setProject, notify, setTab, setRowIndex }) {
+export default function DataView({ project, setProject, notify, setTab, setRowIndex, openFile }) {
   const t = useT()
   const fileRef = useRef(null)
   const imgRef = useRef(null)
@@ -27,6 +27,8 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
 
   const onFile = async (file) => {
     if (!file) return
+    // A saved project (.json) replaces the whole deck instead of being read as a table.
+    if (/\.json$/i.test(file.name) || file.type === 'application/json') { openFile(file); return }
     try {
       applyTable(await parseFile(file))
     } catch (e) {
@@ -73,7 +75,7 @@ export default function DataView({ project, setProject, notify, setTab, setRowIn
           <button className="ghost" onClick={() => { setProject(sampleProject()); setRowIndex(0); setTab('design') }}>{t('try_sample')}</button>
         </div>
         {columns.length === 0 && <p className="muted small-note">{t('drop_here')}</p>}
-        <input ref={fileRef} type="file" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv"
+        <input ref={fileRef} type="file" hidden accept=".csv,.tsv,.txt,.xlsx,.json,text/csv,application/json"
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; onFile(f) }} />
         {paste !== null && (
           <div className="paste">

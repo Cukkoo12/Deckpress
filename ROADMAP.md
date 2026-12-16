@@ -29,9 +29,11 @@ Sonuçlar (başsız Chrome, `npm run perf`):
 
 ## 3. Kayıt ve çevrimdışı
 
-- [ ] Projeyi tek dosya olarak kaydet ve aç.
-- [ ] Tarayıcıda otomatik kaydet. Resimli desteler için 5 MB'lık localStorage yetmiyor, IndexedDB'ye geç (Aşama 2 bulgusu).
-- [ ] İnternetsiz açılsın (PWA).
+- [x] Projeyi tek dosya olarak kaydet ve aç. Dosya (`.deck.json`) tablo, tasarım, kurallar ve görselleri içerir. Veri sayfasına sürüklenen ya da seçilen `.json` artık tablo gibi değil, proje olarak açılır.
+- [x] Tarayıcıda otomatik kaydet. Kayıt IndexedDB'de tutulur (resimli desteler için 5 MB'lık localStorage yetmiyordu). Sayfa kapanırken ya da gizlenirken hemen yazılır, kalıcı depolama istenir. Eski sürümün localStorage kaydı bulunur ve ilk düzenlemede taşınır. IndexedDB yoksa localStorage'a düşer. Kaydedilemezse uyarı çıkar.
+- [x] İnternetsiz açılsın (PWA). Manifest, simgeler ve derlemeye göre üretilen service worker. Sayfa önce ağdan, olmazsa kayıtlı kopyadan açılır; kart yazı tipleri de saklanır. Kurulabilir. Tek dosyalı derleme (`build:single`) zaten çevrimdışıdır ve service worker kullanmaz.
+
+Doğrulama: `npm run build` sonra `npm run check:offline` (başsız Chrome). 11 MB'lık resimli bir deste yeniden yüklemede korunuyor, ağ ve tarayıcı önbelleği kapalıyken uygulama kayıtlı destesiyle ve yazı tipleriyle açılıyor, service worker olmadan açılmıyor (negatif kontrol).
 
 ## 4. Cilalama
 

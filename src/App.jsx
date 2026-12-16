@@ -4,13 +4,13 @@ import { LangContext, makeT } from './i18n.js'
 import { loadImages } from './render.js'
 import { saveFile } from './save.js'
 import { projectBlob } from './export.js'
+import { keepStorage, loadStored, saveStored } from './store.js'
 import DataView from './components/DataView.jsx'
 import DesignView from './components/DesignView.jsx'
 import CardsView from './components/CardsView.jsx'
 import ExportView from './components/ExportView.jsx'
 import { Toast } from './components/ui.jsx'
 
-const STORE_KEY = 'deckpress.project.v1'
 const LANG_KEY = 'deckpress.lang'
 const THEME_KEY = 'deckpress.theme'
 const THEMES = ['system', 'light', 'dark']
@@ -23,14 +23,6 @@ function initialTheme() {
     if (THEMES.includes(s)) return s
   } catch { /* ignore */ }
   return 'system'
-}
-
-function loadStored() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY)
-    if (raw) return normalizeProject(JSON.parse(raw))
-  } catch { /* storage missing or broken */ }
-  return null
 }
 
 function initialLang() {
@@ -46,11 +38,26 @@ function tabFromHash() {
   return TAB_NAMES.includes(h) ? h : null
 }
 
+// Reads the project saved in this browser first, then shows the workspace.
 export default function App() {
+  const [initial, setInitial] = useState(null)
+  useEffect(() => {
+    let alive = true
+    loadStored()
+      .then((saved) => (saved ? normalizeProject(saved) : null))
+      .catch(() => null)
+      .then((p) => { if (alive) setInitial(p || sampleProject()) })
+    return () => { alive = false }
+  }, [])
+  if (!initial) return <div className="app" aria-busy="true" />
+  return <Workspace initial={initial} />
+}
+
+function Workspace({ initial }) {
   const [lang, setLang] = useState(initialLang)
   const [theme, setTheme] = useState(initialTheme)
   const t = useMemo(() => makeT(lang), [lang])
-  const [project, setProjectRaw] = useState(() => loadStored() || sampleProject())
+  const [project, setProjectRaw] = useState(initial)
   const [tab, setTabRaw] = useState(() => tabFromHash() || 'data')
   const [past, setPast] = useState([])
   const [future, setFuture] = useState([])
@@ -147,16 +154,30 @@ export default function App() {
   }, [])
 
   // Autosave to this browser.
+  // Waits for a pause in editing, skips a project that is exactly what was loaded,
+  // and writes at once when the page is hidden or closed so the last edit is kept.
   const [autosaveOff, setAutosaveOff] = useState(false)
+  const savedRef = useRef(initial)
+  const flush = useCallback(async () => {
+    const p = projRef.current
+    if (p === savedRef.current) return
+    try {
+      await saveStored(p)
+      savedRef.current = p
+      setAutosaveOff(false)
+      keepStorage()
+    } catch { setAutosaveOff(true) }
+  }, [])
   useEffect(() => {
-    const id = setTimeout(() => {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(project))
-        setAutosaveOff(false)
-      } catch { setAutosaveOff(true) }
-    }, 700)
+    const id = setTimeout(flush, 700)
     return () => clearTimeout(id)
-  }, [project])
+  }, [project, flush])
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') flush() }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', flush)
+    return () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', flush) }
+  }, [flush])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -203,7 +224,7 @@ export default function App() {
     } catch { notify(t('err_project'), 'error') }
   }
 
-  const ctx = { project, setProject, checkpoint, images, fontsTick, rowIndex, setRowIndex, notify, doSave, setTab, fileBase }
+  const ctx = { project, setProject, checkpoint, images, fontsTick, rowIndex, setRowIndex, notify, doSave, setTab, fileBase, openFile: openProject }
   const cardCount = expandRows(project).length
 
   return (

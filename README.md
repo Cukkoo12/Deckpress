@@ -20,7 +20,9 @@ No server, no account, no upload: everything runs on your device.
 - **Print PDF:** A4, Letter or A3, poker, bridge, euro, mini, tarot, square or custom card sizes, bleed, crop marks, and mirrored back pages for double-sided printing.
 - **PNG export:** one image per card plus the back, in a zip.
 - **Tabletop Simulator export:** deck sheets of up to 69 cards with the back in the hidden slot, plus the numbers to type into TTS.
-- **Project file:** the table, design, rules and images saved in one `.json` file. Your work is also kept in the browser between visits.
+- **Project file:** the table, design, rules and images saved in one `.json` file. Open it from the File menu, or drop it on the Data page. Your work is also kept in the browser between visits, even decks with a picture on every card.
+- **Works offline:** after the first visit the app opens without internet, and it can be installed from the browser menu.
+- Light, dark or system theme.
 - English and Turkish interface.
 
 ## Getting started

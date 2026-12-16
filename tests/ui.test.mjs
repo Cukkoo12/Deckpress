@@ -1,6 +1,7 @@
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { File as NodeFile } from 'node:buffer' // jsdom's File has no .text()
 import { build } from 'esbuild'
 import { setupDom } from './setup-dom.mjs'
 
@@ -121,6 +122,16 @@ test('app renders, every tab works, editing and export run without errors', asyn
   assert.equal($('table'), null)
   await click(byText('.tabs button', 'Design'))
   assert.ok($('.notice'))
+
+  // A saved project dropped or chosen on the Data page opens as a project, not as a table
+  await click(byText('.tabs button', 'Data'))
+  const saved = JSON.stringify({ name: 'From file', front: { bg: '#fff', layers: [] }, data: { columns: ['a'], rows: [{ a: '1' }, { a: '2' }, { a: '3' }] } })
+  const input = $('input[type=file][accept*=csv]')
+  Object.defineProperty(input, 'files', { configurable: true, value: [new NodeFile([saved], 'x.deck.json', { type: 'application/json' })] })
+  await act(async () => { input.dispatchEvent(new window.Event('change', { bubbles: true })) })
+  await act(() => sleep(50))
+  assert.equal($('.deckname').value, 'From file')
+  assert.match($('.panel h2').textContent, /3 rows/)
 
   await act(async () => root.unmount())
   const real = errors.filter((e) => !String(e).includes('not wrapped in act'))

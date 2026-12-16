@@ -59,7 +59,7 @@ const en = {
   err_busy: 'Another save is still waiting for your answer.', err_host: 'This app cannot save files. Open the page in a browser to save.',
   err_wait: 'Getting ready, try again in a moment.', err_generic: 'Something went wrong: {msg}',
   no_cards: 'There are no cards yet.', err_project: 'That is not a deck project file.',
-  autosave_off: 'This deck is too big to keep in the browser. Save the project file.',
+  autosave_off: 'Could not keep your work in this browser. Save the project file so you do not lose it.',
   local_note: 'Your files never leave this device.',
   sample_note: 'Sample deck',
 }
@@ -118,7 +118,7 @@ const tr = {
   err_busy: 'Başka bir kaydetme hâlâ cevabını bekliyor.', err_host: 'Bu uygulama dosya kaydedemiyor. Kaydetmek için sayfayı tarayıcıda aç.',
   err_wait: 'Hazırlanıyor, birazdan tekrar dene.', err_generic: 'Bir sorun çıktı: {msg}',
   no_cards: 'Henüz kart yok.', err_project: 'Bu bir deste proje dosyası değil.',
-  autosave_off: 'Bu deste tarayıcıda saklanamayacak kadar büyük. Proje dosyasını kaydet.',
+  autosave_off: 'Çalışman bu tarayıcıda saklanamadı. Kaybetmemek için proje dosyasını kaydet.',
   local_note: 'Dosyaların bu cihazdan hiç çıkmaz.',
   sample_note: 'Örnek deste',
 }
