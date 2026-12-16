@@ -50,6 +50,8 @@ export default function App() {
   const projRef = useRef(project)
   projRef.current = project
   const openRef = useRef(null)
+  const menuRef = useRef(null)
+  const closeMenu = () => { if (menuRef.current) menuRef.current.open = false }
 
   const notify = useCallback((msg, kind = 'info') => setToast({ msg, kind, at: Date.now() }), [])
 
@@ -98,6 +100,13 @@ export default function App() {
     const onHash = () => { const h = tabFromHash(); if (h) setTabRaw(h) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  // Close the File menu when clicking elsewhere.
+  useEffect(() => {
+    const onDown = (e) => { const m = menuRef.current; if (m?.open && !m.contains(e.target)) m.open = false }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
   }, [])
 
   useEffect(() => { try { localStorage.setItem(LANG_KEY, lang) } catch { /* ignore */ } document.documentElement.lang = lang }, [lang])
@@ -181,40 +190,34 @@ export default function App() {
     <LangContext.Provider value={{ lang, t }}>
       <div className="app">
         <header className="top">
-          <div className="brand">
-            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-              <rect x="9" y="3" width="17" height="24" rx="3" fill="#e9c46a" transform="rotate(12 17 15)" />
-              <rect x="5" y="5" width="17" height="24" rx="3" fill="#fffdf7" stroke="#14201c" strokeWidth="1.5" />
-              <circle cx="13.5" cy="17" r="4" fill="#e4572e" />
-            </svg>
-            <div>
-              <b>{APP_NAME}</b>
-              <small>{t('tagline')}</small>
-            </div>
-          </div>
+          <div className="brand"><b>{APP_NAME}</b></div>
+          <nav className="tabs" role="tablist">
+            {TAB_NAMES.map((name) => (
+              <button key={name} role="tab" aria-selected={tab === name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
+                {t(`tab_${name}`)}
+                {name === 'cards' && rows.length > 0 && <span className="count">{cardCount}</span>}
+              </button>
+            ))}
+          </nav>
           <input className="deckname" aria-label={t('project_name')} value={project.name}
             onFocus={checkpoint}
             onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }), { record: false })} />
           <div className="actions">
-            <button className="ghost" onClick={() => setConfirmNew(true)}>{t('new')}</button>
-            <button className="ghost" onClick={() => openRef.current?.click()}>{t('open')}</button>
-            <button className="ghost" onClick={saveProject}>{t('save')}</button>
             <button className="ghost icon" onClick={undo} disabled={!past.length} title={t('undo')} aria-label={t('undo')}>↶</button>
             <button className="ghost icon" onClick={redo} disabled={!future.length} title={t('redo')} aria-label={t('redo')}>↷</button>
+            <details className="menu" ref={menuRef}>
+              <summary>{t('file')}</summary>
+              <div className="menu-list">
+                <button className="ghost" onClick={() => { closeMenu(); setConfirmNew(true) }}>{t('new')}</button>
+                <button className="ghost" onClick={() => { closeMenu(); openRef.current?.click() }}>{t('open')}</button>
+                <button className="ghost" onClick={() => { closeMenu(); saveProject() }}>{t('save')}</button>
+              </div>
+            </details>
             <button className="ghost lang" onClick={() => setLang(lang === 'en' ? 'tr' : 'en')} aria-label="Language">{lang === 'en' ? 'TR' : 'EN'}</button>
           </div>
           <input ref={openRef} type="file" accept=".json,application/json" hidden
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openProject(f) }} />
         </header>
-
-        <nav className="tabs" role="tablist">
-          {TAB_NAMES.map((name) => (
-            <button key={name} role="tab" aria-selected={tab === name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
-              {t(`tab_${name}`)}
-              {name === 'cards' && rows.length > 0 && <span className="count">{cardCount}</span>}
-            </button>
-          ))}
-        </nav>
 
         {autosaveOff && <div className="banner">{t('autosave_off')}</div>}
 

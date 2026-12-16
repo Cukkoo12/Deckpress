@@ -32,12 +32,10 @@ export default function RulesPanel({ project, setProject, checkpoint }) {
   }
 
   return (
-    <div className="panel rules">
-      <div className="row between">
-        <h2>{t('rules')}</h2>
-        <button className="small" onClick={add} disabled={!layers.length || !cols.length}>{t('add_rule')}</button>
-      </div>
+    <details className="panel rules fold">
+      <summary><h2>{t('rules')}</h2><span className="muted">{rules.length || ''}</span></summary>
       <p className="muted">{t('rules_intro')}</p>
+      <div className="row"><button className="small" onClick={add} disabled={!layers.length || !cols.length}>{t('add_rule')}</button></div>
       {rules.map((r) => {
         const layer = layers.find((l) => l.id === r.layerId)
         const props = PROPS_BY_TYPE[layer?.type] || ['hidden']
@@ -81,6 +79,6 @@ export default function RulesPanel({ project, setProject, checkpoint }) {
           </div>
         )
       })}
-    </div>
+    </details>
   )
 }

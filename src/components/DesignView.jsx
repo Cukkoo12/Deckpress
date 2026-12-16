@@ -94,12 +94,10 @@ export default function DesignView(props) {
       <div className="design-grid">
         <aside className="col-left">
           <div className="panel">
-            <div className="row wrap between">
-              <h2>{t('layers')}</h2>
-            </div>
+            <h2>{t('layers')}</h2>
             <div className="addbar">
               {['text', 'image', 'rect', 'ellipse'].map((ty) => (
-                <button key={ty} onClick={() => addLayer(ty)}><i>{TYPE_ICON[ty]}</i>{t(`add_${ty}`)}</button>
+                <button key={ty} className="small" onClick={() => addLayer(ty)}>+ {t(`add_${ty}`)}</button>
               ))}
             </div>
             {layers.length === 0 ? <p className="muted">{t('no_layers')}</p> : (
@@ -118,8 +116,8 @@ export default function DesignView(props) {
               </ul>
             )}
           </div>
-          <div className="panel">
-            <h2>{t('card_settings')}</h2>
+          <details className="panel fold">
+            <summary><h2>{t('card_settings')}</h2><span className="muted">{CARD_SIZES[sizeKey]?.label || t('custom')}</span></summary>
             <div className="fields">
               <Field label={t('card_size')} wide>
                 <select value={sizeKey} onChange={(e) => {
@@ -137,7 +135,8 @@ export default function DesignView(props) {
                 <Color value={project[side].bg} onFocus={checkpoint} onChange={(v) => updateSide((s) => ({ ...s, bg: v }), { record: false })} />
               </Field>
             </div>
-          </div>
+          </details>
+          {side === 'front' && <RulesPanel project={project} setProject={setProject} checkpoint={checkpoint} />}
         </aside>
 
         <div className="col-stage">
@@ -165,12 +164,13 @@ export default function DesignView(props) {
         </div>
 
         <aside className="col-right">
-          {sel && (
+          {sel ? (
             <Inspector layer={sel} project={project} side={side} checkpoint={checkpoint}
               onChange={(patch, record) => changeLayer(sel.id, patch, record)}
               onDelete={() => removeLayer(sel.id)} onDuplicate={() => duplicateLayer(sel.id)} />
+          ) : (
+            <p className="muted empty-note">{t('select_layer')}</p>
           )}
-          {side === 'front' && <RulesPanel project={project} setProject={setProject} checkpoint={checkpoint} />}
         </aside>
       </div>
     </section>

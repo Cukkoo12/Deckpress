@@ -37,10 +37,15 @@ export default function Inspector({ layer: l, project, side, onChange, onDelete,
         <Field label={t('name')} wide>
           <input value={l.name} onFocus={checkpoint} onChange={(e) => live({ name: e.target.value })} />
         </Field>
-        <Field label={`${t('x')} (mm)`}><Num value={l.x} onFocus={checkpoint} onChange={(v) => live({ x: v })} /></Field>
-        <Field label={`${t('y')} (mm)`}><Num value={l.y} onFocus={checkpoint} onChange={(v) => live({ y: v })} /></Field>
-        <Field label={`${t('w')} (mm)`}><Num value={l.w} min={1} onFocus={checkpoint} onChange={(v) => live({ w: v })} /></Field>
-        <Field label={`${t('h')} (mm)`}><Num value={l.h} min={1} onFocus={checkpoint} onChange={(v) => live({ h: v })} /></Field>
+        <div className="field wide">
+          <span>{t('position')}</span>
+          <div className="four">
+            <Field label={t('x')}><Num value={l.x} onFocus={checkpoint} onChange={(v) => live({ x: v })} /></Field>
+            <Field label={t('y')}><Num value={l.y} onFocus={checkpoint} onChange={(v) => live({ y: v })} /></Field>
+            <Field label={t('w')}><Num value={l.w} min={1} onFocus={checkpoint} onChange={(v) => live({ w: v })} /></Field>
+            <Field label={t('h')}><Num value={l.h} min={1} onFocus={checkpoint} onChange={(v) => live({ h: v })} /></Field>
+          </div>
+        </div>
 
         {l.type === 'text' && <>
           <Field label={t('text')} wide>
@@ -72,7 +77,6 @@ export default function Inspector({ layer: l, project, side, onChange, onDelete,
             <label><input type="checkbox" checked={!!l.italic} onChange={(e) => set({ italic: e.target.checked })} /> {t('italic')}</label>
             <label><input type="checkbox" checked={!!l.autofit} onChange={(e) => set({ autofit: e.target.checked })} /> {t('autofit')}</label>
           </div>
-          <Field label={t('line_height')}><Num value={l.lineHeight} step={0.05} min={0.6} max={3} onFocus={checkpoint} onChange={(v) => live({ lineHeight: v })} /></Field>
         </>}
 
         {l.type === 'image' && <>
@@ -117,9 +121,17 @@ export default function Inspector({ layer: l, project, side, onChange, onDelete,
           {l.type === 'rect' && <Field label={`${t('radius')} (mm)`}><Num value={l.radius || 0} min={0} onFocus={checkpoint} onChange={(v) => live({ radius: v })} /></Field>}
         </>}
 
-        <Field label={t('opacity')} wide>
-          <input type="range" min="0" max="1" step="0.05" value={l.opacity ?? 1} onPointerDown={checkpoint} onChange={(e) => live({ opacity: parseFloat(e.target.value) })} />
-        </Field>
+        <details className="more wide">
+          <summary>{t('more')}</summary>
+          <div className="fields">
+            {l.type === 'text' && (
+              <Field label={t('line_height')}><Num value={l.lineHeight} step={0.05} min={0.6} max={3} onFocus={checkpoint} onChange={(v) => live({ lineHeight: v })} /></Field>
+            )}
+            <Field label={t('opacity')} wide>
+              <input type="range" min="0" max="1" step="0.05" value={l.opacity ?? 1} onPointerDown={checkpoint} onChange={(e) => live({ opacity: parseFloat(e.target.value) })} />
+            </Field>
+          </div>
+        </details>
       </div>
     </div>
   )

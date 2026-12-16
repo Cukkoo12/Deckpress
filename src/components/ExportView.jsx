@@ -25,7 +25,7 @@ export default function ExportView({ project, doSave, fileBase, saveProject, ope
 
   return (
     <section className="view export">
-      <div className="export-grid">
+      <div className="export-col">
         <div className="panel">
           <h2>{t('pdf_title')}</h2>
           <p className="muted">{t('pdf_intro')}</p>
@@ -64,15 +64,19 @@ export default function ExportView({ project, doSave, fileBase, saveProject, ope
               <label><input type="checkbox" checked={png.bleed} onChange={(e) => setPng({ ...png, bleed: e.target.checked })} /> {t('with_bleed')}</label>
             </div>
           </div>
-          <button className="primary" disabled={!!busy || !count} onClick={() => run('png', `${fileBase}-png.zip`, (p) => exportPngZip(project, png, p))}>{t('make_png')}</button>
+          <button disabled={!!busy || !count} onClick={() => run('png', `${fileBase}-png.zip`, (p) => exportPngZip(project, png, p))}>{t('make_png')}</button>
           {prog('png')}
+        </div>
 
-          <h2 className="sp">{t('tts_title')}</h2>
+        <div className="panel">
+          <h2>{t('tts_title')}</h2>
           <p className="muted">{t('tts_intro')}</p>
-          <button className="primary" disabled={!!busy || !count} onClick={() => run('tts', `${fileBase}-tts.zip`, (p) => exportTts(project, p))}>{t('make_tts')}</button>
+          <button disabled={!!busy || !count} onClick={() => run('tts', `${fileBase}-tts.zip`, (p) => exportTts(project, p))}>{t('make_tts')}</button>
           {prog('tts')}
+        </div>
 
-          <h2 className="sp">{t('project_title')}</h2>
+        <div className="panel">
+          <h2>{t('project_title')}</h2>
           <p className="muted">{t('project_intro')}</p>
           <div className="row wrap">
             <button onClick={saveProject}>{t('save_project')}</button>

@@ -16,7 +16,7 @@ export default function CardsView({ project, images, fontsTick, setRowIndex, set
   }
   return (
     <section className="view cards">
-      <div className="row wrap between">
+      <div className="row wrap between page-head">
         <h1>{t('cards_title')}</h1>
         <p className="muted">{t('click_to_edit')}</p>
       </div>
